@@ -11,11 +11,14 @@ const emptyForm = { name: "", school: "Fire", level: "1", gender: "" };
 const SLOT_ORDER = Object.keys(SLOT_TO_COLLECTION);
 
 export default function WizardDrawer() {
-  const { wizards, activeId, setActiveId, create, remove, unequip } = useWizards();
+  const { wizards, activeId, setActiveId, create, remove, unequip, saveBuild, loadBuild, deleteBuild } =
+    useWizards();
   const [open, setOpen] = useState(false);
   const [creating, setCreating] = useState(false);
   const [confirmId, setConfirmId] = useState<string | null>(null);
   const [form, setForm] = useState(emptyForm);
+  const [savingBuild, setSavingBuild] = useState(false);
+  const [buildName, setBuildName] = useState("");
 
   function startCreate() {
     setOpen(true);
@@ -179,6 +182,80 @@ export default function WizardDrawer() {
                       <p className="mt-1 text-stone-500">
                         Base stats (from level &amp; school) come with the data migration.
                       </p>
+
+                      <p className="mt-2 font-semibold uppercase tracking-wide">Builds</p>
+                      {(w.builds ?? []).length > 0 && (
+                        <ul className="mb-1 space-y-1">
+                          {w.builds?.map((b) => (
+                            <li key={b.id} className="flex items-center justify-between gap-2">
+                              <span className="min-w-0 truncate" title={b.name}>
+                                {b.name}
+                              </span>
+                              <span className="flex shrink-0 items-center gap-2">
+                                <button
+                                  type="button"
+                                  onClick={() => loadBuild(b.id)}
+                                  className="font-semibold text-[#3C0000] hover:underline"
+                                >
+                                  Load
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => deleteBuild(b.id)}
+                                  aria-label={`Delete build ${b.name}`}
+                                  className="text-stone-500 hover:text-[#3C0000]"
+                                >
+                                  ×
+                                </button>
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                      {savingBuild ? (
+                        <form
+                          onSubmit={(e) => {
+                            e.preventDefault();
+                            if (!buildName.trim()) return;
+                            saveBuild(buildName.trim());
+                            setBuildName("");
+                            setSavingBuild(false);
+                          }}
+                          className="flex gap-1"
+                        >
+                          <input
+                            autoFocus
+                            value={buildName}
+                            onChange={(e) => setBuildName(e.target.value)}
+                            placeholder="Build name"
+                            className="min-w-0 flex-1 rounded border border-black bg-white px-2 py-1 text-[#3C0000]"
+                          />
+                          <button
+                            type="submit"
+                            className="rounded bg-[#896646] px-2 py-1 font-semibold text-white"
+                          >
+                            Save
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSavingBuild(false);
+                              setBuildName("");
+                            }}
+                            className="rounded border border-black px-2 py-1"
+                          >
+                            ×
+                          </button>
+                        </form>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setSavingBuild(true)}
+                          className="rounded border border-black bg-[#C4AC89] px-2 py-1 text-[#3C0000] hover:bg-[#896646] hover:text-white"
+                        >
+                          Save current as build
+                        </button>
+                      )}
                     </div>
                   )}
                 </div>

@@ -123,6 +123,47 @@ export function useWizards() {
     });
   }, []);
 
+  // Build = a named snapshot of the active wizard's current equipped setup.
+  const saveBuild = useCallback((name: string) => {
+    const snap = getSnapshot();
+    if (!snap.activeId) return;
+    const id = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+    persist({
+      ...snap,
+      wizards: snap.wizards.map((w) =>
+        w.id === snap.activeId
+          ? { ...w, builds: [...(w.builds ?? []), { id, name, equipped: { ...(w.equipped ?? {}) } }] }
+          : w,
+      ),
+    });
+  }, []);
+
+  const loadBuild = useCallback((buildId: string) => {
+    const snap = getSnapshot();
+    if (!snap.activeId) return;
+    persist({
+      ...snap,
+      wizards: snap.wizards.map((w) => {
+        if (w.id !== snap.activeId) return w;
+        const build = w.builds?.find((b) => b.id === buildId);
+        return build ? { ...w, equipped: { ...build.equipped } } : w;
+      }),
+    });
+  }, []);
+
+  const deleteBuild = useCallback((buildId: string) => {
+    const snap = getSnapshot();
+    if (!snap.activeId) return;
+    persist({
+      ...snap,
+      wizards: snap.wizards.map((w) =>
+        w.id === snap.activeId
+          ? { ...w, builds: (w.builds ?? []).filter((b) => b.id !== buildId) }
+          : w,
+      ),
+    });
+  }, []);
+
   const activeWizard = state.wizards.find((w) => w.id === state.activeId) ?? null;
 
   return {
@@ -134,5 +175,8 @@ export function useWizards() {
     remove,
     equip,
     unequip,
+    saveBuild,
+    loadBuild,
+    deleteBuild,
   };
 }

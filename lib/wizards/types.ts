@@ -14,6 +14,13 @@ export const WIZARD_SCHOOLS = [
 export type WizardSchool = (typeof WIZARD_SCHOOLS)[number];
 export type WizardGender = "male" | "female";
 
+/** A saved snapshot of an equipped setup, so the player can experiment and swap back. */
+export type WizardBuild = {
+  id: string;
+  name: string;
+  equipped: Record<string, GearItem>;
+};
+
 export type Wizard = {
   id: string;
   name: string;
@@ -23,4 +30,6 @@ export type Wizard = {
   gender?: WizardGender;
   /** Equipped gear keyed by slot (the item's Type slug, e.g. "hats"). */
   equipped?: Record<string, GearItem>;
+  /** Saved equipped snapshots for experimenting. */
+  builds?: WizardBuild[];
 };

@@ -138,6 +138,21 @@ the community browse.
 **Route cleanup when building:** primary nav uses `/loadouts` (plural) but `loadoutLinks` use
 `/loadout/*` (singular) and Header checks segment `"loadout"` — standardize these.
 
+## Deploy
+
+Target: **Netlify** (the user's portfolio is already hosted there), served at the subdomain
+**wizardoutfitter.jessicakirby.com**. Repo: `github.com/FirebrickRed/wizardoutfitter` (branch `rewrite`).
+- Deploy as a **separate Netlify site** from the repo. Netlify auto-detects Next.js and uses its
+  Next runtime (`@netlify/plugin-nextjs`) for SSR / route handlers / server components — no
+  `netlify.toml` strictly required (can add one to pin settings).
+- Env vars (Site settings → Environment variables): `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` only.
+  Do NOT add `SUPABASE_SECRET_KEY` (migration scripts only) or Firebase creds.
+- Subdomain: since jessicakirby.com is on Netlify, add `wizardoutfitter.jessicakirby.com` as a
+  custom domain on the new site (Netlify DNS / CNAME).
+- Caveats: Next 16 is brand new — do an early test deploy to confirm Netlify's Next runtime
+  handles it. Shows demo seed data until the real migration; Supabase free tier pauses after ~1 week idle.
+- Before a public launch: real gear migration + styling polish (+ stat icons when assets exist).
+
 ## Further out
 
 - **Accounts + auth** (Supabase Auth): migrate localStorage wizards to a Supabase
