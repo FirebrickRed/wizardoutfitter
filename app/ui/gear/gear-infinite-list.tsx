@@ -66,12 +66,12 @@ export default function GearInfiniteList({
   }, [loadMore]);
 
   if (initial.total === 0) {
-    return <p className="py-12 text-center text-stone-300">No gear matches these filters.</p>;
+    return <p className="py-12 text-center text-[#3C0000]">No gear matches these filters.</p>;
   }
 
   return (
     <div>
-      <div className="mb-3 flex items-center justify-between gap-2 text-sm text-stone-300">
+      <div className="mb-3 flex items-center justify-between gap-2 text-sm text-[#3C0000]">
         <span>{initial.total} items</span>
         <button
           type="button"
@@ -92,9 +92,9 @@ export default function GearInfiniteList({
 
       <div ref={sentinel} className="h-10" />
 
-      {loading && <p className="py-4 text-center text-stone-300">Loading…</p>}
+      {loading && <p className="py-4 text-center text-[#3C0000]">Loading…</p>}
       {error && (
-        <p className="py-4 text-center text-red-300">
+        <p className="py-4 text-center text-red-800">
           {error}{" "}
           <button type="button" onClick={loadMore} className="underline">
             retry
@@ -102,7 +102,7 @@ export default function GearInfiniteList({
         </p>
       )}
       {done && !loading && (
-        <p className="py-4 text-center text-stone-400">— end of results —</p>
+        <p className="py-4 text-center text-[#5a3e1f]">— end of results —</p>
       )}
     </div>
   );

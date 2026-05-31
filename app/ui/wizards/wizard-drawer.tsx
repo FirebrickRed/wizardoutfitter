@@ -84,7 +84,9 @@ export default function WizardDrawer() {
                         className="shrink-0"
                       />
                       <span className="min-w-0">
-                        <span className="block truncate text-sm font-semibold">{w.name}</span>
+                        <span className="block truncate text-sm font-semibold" title={w.name}>
+                          {w.name}
+                        </span>
                         <span className="block text-xs text-stone-700">
                           {w.school} · Lvl {w.level}
                           {w.gender ? ` · ${w.gender}` : ""}
