@@ -1,0 +1,330 @@
+"use client";
+
+import { useState, type FormEvent } from "react";
+import Image from "next/image";
+import { schoolIcon, SLOT_TO_COLLECTION } from "@/lib/gear/types";
+import { WIZARD_SCHOOLS } from "@/lib/wizards/types";
+import { useWizards } from "@/lib/wizards/use-wizards";
+import { sumEquippedBonuses } from "@/lib/wizards/stats";
+
+const emptyForm = { name: "", school: "Fire", level: "1", gender: "" };
+const SLOT_ORDER = Object.keys(SLOT_TO_COLLECTION);
+
+export default function WizardDrawer() {
+  const { wizards, activeId, setActiveId, create, remove, unequip } = useWizards();
+  const [open, setOpen] = useState(false);
+  const [creating, setCreating] = useState(false);
+  const [confirmId, setConfirmId] = useState<string | null>(null);
+  const [form, setForm] = useState(emptyForm);
+
+  function startCreate() {
+    setOpen(true);
+    setCreating(true);
+  }
+
+  function submit(e: FormEvent) {
+    e.preventDefault();
+    if (!form.name.trim()) return;
+    create({
+      name: form.name.trim(),
+      school: form.school,
+      level: Number(form.level) || 1,
+      gender: form.gender === "male" || form.gender === "female" ? form.gender : undefined,
+    });
+    setForm(emptyForm);
+    setCreating(false);
+  }
+
+  return (
+    <aside
+      className={`flex shrink-0 flex-col border-r-2 border-black bg-[#896646] text-[#3C0000] transition-[width] duration-200 ${
+        open ? "w-64" : "w-16"
+      }`}
+    >
+      {/* Header / toggle */}
+      <div className="flex items-center justify-between border-b border-black p-2">
+        {open && <span className="px-1 text-sm font-semibold uppercase tracking-wide">Wizards</span>}
+        <button
+          type="button"
+          onClick={() => setOpen((o) => !o)}
+          aria-label={open ? "Collapse wizards" : "Expand wizards"}
+          className="rounded px-2 py-1 hover:bg-[#3C0000] hover:text-white"
+        >
+          {open ? "«" : "»"}
+        </button>
+      </div>
+
+      {/* Wizard list (scrolls) */}
+      <div className="flex-1 overflow-y-auto p-2">
+        {open ? (
+          <div className="flex flex-col gap-2">
+            {wizards.length === 0 && <p className="px-1 py-2 text-sm">No wizards yet.</p>}
+            {wizards.map((w) => {
+              const active = w.id === activeId;
+              const equippedSlots = SLOT_ORDER.filter((s) => w.equipped?.[s]);
+              const totals = sumEquippedBonuses(w.equipped);
+              return (
+                <div
+                  key={w.id}
+                  className={`rounded border ${
+                    active ? "border-black bg-[#C4AC89]" : "border-transparent bg-[#a78968]"
+                  }`}
+                >
+                  <div className="flex items-center gap-2 p-2">
+                    <button
+                      type="button"
+                      onClick={() => setActiveId(w.id)}
+                      className="flex min-w-0 flex-1 items-center gap-2 text-left"
+                    >
+                      <Image
+                        src={schoolIcon(w.school)}
+                        alt={w.school}
+                        width={active ? 36 : 28}
+                        height={active ? 36 : 28}
+                        className="shrink-0"
+                      />
+                      <span className="min-w-0">
+                        <span className="block truncate text-sm font-semibold">{w.name}</span>
+                        <span className="block text-xs text-stone-700">
+                          {w.school} · Lvl {w.level}
+                          {w.gender ? ` · ${w.gender}` : ""}
+                        </span>
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setConfirmId(w.id)}
+                      aria-label={`Delete ${w.name}`}
+                      className="rounded px-1 text-stone-600 hover:text-[#3C0000]"
+                    >
+                      ×
+                    </button>
+                  </div>
+
+                  {/* Confirm before deleting. */}
+                  {confirmId === w.id && (
+                    <div className="border-t border-black/40 p-2 text-xs text-stone-700">
+                      <p className="mb-2">
+                        Delete <span className="font-semibold">{w.name}</span>?
+                      </p>
+                      <div className="flex gap-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            remove(w.id);
+                            setConfirmId(null);
+                          }}
+                          className="rounded bg-[#3C0000] px-2 py-1 font-semibold text-white hover:brightness-125"
+                        >
+                          Delete
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setConfirmId(null)}
+                          className="rounded border border-black px-2 py-1 hover:bg-white"
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Selected wizard: equipped gear + summed gear stats. */}
+                  {active && confirmId !== w.id && (
+                    <div className="border-t border-black/40 px-3 py-2 text-xs text-stone-700">
+                      <p className="font-semibold uppercase tracking-wide">Equipped</p>
+                      {equippedSlots.length === 0 ? (
+                        <p className="mb-2 text-stone-600">
+                          Nothing equipped. Hit “Equip” on a gear card.
+                        </p>
+                      ) : (
+                        <ul className="mb-2 space-y-1">
+                          {equippedSlots.map((slot) => (
+                            <li key={slot} className="flex items-center justify-between gap-2">
+                              <span className="min-w-0 truncate">
+                                <span className="capitalize text-stone-500">{slot}:</span>{" "}
+                                {w.equipped?.[slot]?.Name}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => unequip(slot)}
+                                aria-label={`Unequip ${slot}`}
+                                className="shrink-0 text-stone-500 hover:text-[#3C0000]"
+                              >
+                                ×
+                              </button>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+
+                      <p className="font-semibold uppercase tracking-wide">Stats from gear</p>
+                      {totals.length === 0 ? (
+                        <p className="text-stone-600">—</p>
+                      ) : (
+                        <ul className="space-y-0.5">
+                          {totals.map((t) => (
+                            <li key={t.name} className="flex justify-between gap-2">
+                              <span className="min-w-0 truncate">{t.name}</span>
+                              <span className="shrink-0 font-semibold">
+                                +{t.value}
+                                {t.percent ? "%" : ""}
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                      <p className="mt-1 text-stone-500">
+                        Base stats (from level &amp; school) come with the data migration.
+                      </p>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        ) : (
+          // Collapsed: school-icon rail; the active wizard's icon is larger.
+          <div className="flex flex-col items-center gap-3">
+            {wizards.map((w) => {
+              const active = w.id === activeId;
+              return (
+                <button
+                  key={w.id}
+                  type="button"
+                  title={`${w.name} · ${w.school} Lvl ${w.level}`}
+                  onClick={() => {
+                    setActiveId(w.id);
+                    setOpen(true);
+                  }}
+                  className={`rounded-full border-2 ${
+                    active ? "border-black" : "border-transparent opacity-80 hover:opacity-100"
+                  }`}
+                >
+                  <Image
+                    src={schoolIcon(w.school)}
+                    alt={w.school}
+                    width={active ? 44 : 32}
+                    height={active ? 44 : 32}
+                  />
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {/* Create (pinned to bottom) */}
+      <div className="border-t border-black p-2">
+        {!open ? (
+          <button
+            type="button"
+            onClick={startCreate}
+            aria-label="Create wizard"
+            title="Create wizard"
+            className="mx-auto flex h-9 w-9 items-center justify-center rounded-full border-2 border-black bg-[#C4AC89] text-xl leading-none text-[#3C0000] hover:bg-[#896646] hover:text-white"
+          >
+            +
+          </button>
+        ) : creating ? (
+          <form onSubmit={submit} className="rounded border border-black bg-[#C4AC89] p-2 text-[#3C0000]">
+            <input
+              autoFocus
+              value={form.name}
+              onChange={(e) => setForm({ ...form, name: e.target.value })}
+              placeholder="Wizard name"
+              className="w-full rounded border border-black bg-white px-2 py-1 text-sm text-[#3C0000]"
+            />
+
+            <p className="mt-2 text-xs font-semibold uppercase tracking-wide">School</p>
+            <div className="mt-1 flex flex-wrap gap-1">
+              {WIZARD_SCHOOLS.map((s) => (
+                <button
+                  key={s}
+                  type="button"
+                  title={s}
+                  aria-pressed={form.school === s}
+                  onClick={() => setForm({ ...form, school: s })}
+                  className={`rounded border p-0.5 ${
+                    form.school === s
+                      ? "border-black bg-white"
+                      : "border-transparent opacity-70 hover:opacity-100"
+                  }`}
+                >
+                  <Image src={schoolIcon(s)} alt={s} width={24} height={24} />
+                </button>
+              ))}
+            </div>
+
+            <label className="mt-2 block text-xs font-semibold uppercase tracking-wide">
+              Level
+              <input
+                type="number"
+                min={1}
+                max={170}
+                value={form.level}
+                onChange={(e) => setForm({ ...form, level: e.target.value })}
+                className="ml-2 w-16 rounded border border-black bg-white px-2 py-1 text-sm text-[#3C0000]"
+              />
+            </label>
+
+            <p className="mt-2 text-xs font-semibold uppercase tracking-wide">
+              Gender <span className="text-stone-600">(optional)</span>
+            </p>
+            <div className="mt-1 flex gap-1">
+              <button
+                type="button"
+                title="Female"
+                aria-pressed={form.gender === "female"}
+                onClick={() => setForm({ ...form, gender: form.gender === "female" ? "" : "female" })}
+                className={`rounded border px-3 py-1 text-lg leading-none ${
+                  form.gender === "female" ? "border-black bg-white" : "border-transparent opacity-70 hover:opacity-100"
+                }`}
+              >
+                ♀
+              </button>
+              <button
+                type="button"
+                title="Male"
+                aria-pressed={form.gender === "male"}
+                onClick={() => setForm({ ...form, gender: form.gender === "male" ? "" : "male" })}
+                className={`rounded border px-3 py-1 text-lg leading-none ${
+                  form.gender === "male" ? "border-black bg-white" : "border-transparent opacity-70 hover:opacity-100"
+                }`}
+              >
+                ♂
+              </button>
+            </div>
+
+            <div className="mt-3 flex gap-2">
+              <button
+                type="submit"
+                className="flex-1 rounded bg-[#896646] px-2 py-1 text-sm font-semibold text-white hover:brightness-110"
+              >
+                Create
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setCreating(false);
+                  setForm(emptyForm);
+                }}
+                className="rounded border border-black px-2 py-1 text-sm hover:bg-white"
+              >
+                Cancel
+              </button>
+            </div>
+          </form>
+        ) : (
+          <button
+            type="button"
+            onClick={startCreate}
+            className="w-full rounded border-2 border-black bg-[#C4AC89] px-2 py-2 text-sm font-semibold text-[#3C0000] hover:bg-[#896646] hover:text-white"
+          >
+            + Create wizard
+          </button>
+        )}
+      </div>
+    </aside>
+  );
+}
