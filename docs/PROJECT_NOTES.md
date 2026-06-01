@@ -159,9 +159,15 @@ Target: **Netlify** (the user's portfolio is already hosted there), served at th
 
 - **Accounts + auth** (Supabase Auth): migrate localStorage wizards to a Supabase
   table; gate per-user data with RLS.
-- **Gear submission flow:** users upload a gear photo → parsed → admin approves →
-  enters `gear`. Schema already forward-compat (`source`, timestamps, JSONB). Adds a
-  `gear_submission` table + Storage + RLS.
+- **Gear submission flow — Phase 1 BUILT:** `gear_submission` table (`supabase/gear_submission.sql`,
+  standalone) + private `gear-submissions` Storage bucket (`scripts/setup-storage.mjs`).
+  Public `/account/submit` (honeypot + file validation → `POST /api/submit`, service-key
+  upload + pending row). Single-admin gate (`ADMIN_PASSWORD` env, httpOnly cookie) →
+  `/account/review`: pending list + screenshot + editable form + new-vs-update lookup →
+  approve upserts `gear` + rebuilds `gear_stat` + deletes screenshot. Admin client:
+  `lib/supabase/admin.ts` (service role). **Phase 2:** auto-parse the screenshot (LLM-vision)
+  to pre-fill the form. **Before public launch:** Cloudflare Turnstile + per-IP rate limit
+  (honeypot alone isn't enough); the human-approval gate keeps spam out of live data meanwhile.
 - **Crafting recipes:** own `recipe` table (crafts_gear_id, source, reagents) shown
   inline on the item — deferred until core works and real recipe data is confirmed.
 - Remove the unused Firestore gear path + `pagination.tsx` after migration is verified.
