@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import Image from "next/image";
+import exampleImg from "../../../public/DragoonsVibrantHelm.png";
 
 type Status = "idle" | "sending" | "done" | "error";
 
@@ -52,10 +54,22 @@ export default function SubmitGearPage() {
   return (
     <div className="max-w-lg px-4 py-6">
       <h1 className="mb-2 text-2xl text-[#3C0000]">Submit gear</h1>
-      <p className="mb-5 text-stone-700">
+      <p className="mb-4 text-stone-700">
         Upload a screenshot of an item&apos;s in-game tooltip. An admin reviews every
         submission before it&apos;s added to the database.
       </p>
+
+      <figure className="mb-5">
+        <Image
+          src={exampleImg}
+          alt="Example: an item's in-game tooltip"
+          className="h-auto w-56 rounded border-2 border-[#b4821b]"
+          placeholder="blur"
+        />
+        <figcaption className="mt-1 text-xs text-stone-600">
+          Example — a clear shot of the item&apos;s tooltip like this is perfect.
+        </figcaption>
+      </figure>
 
       <form onSubmit={onSubmit} className="flex flex-col gap-4">
         {/* Honeypot — hidden from people, often filled by bots. */}

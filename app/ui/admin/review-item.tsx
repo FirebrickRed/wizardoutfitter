@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { SLOT_TO_COLLECTION } from "@/lib/gear/types";
 import { SCHOOLS } from "@/lib/gear/filter-params";
+import { BONUS_CATALOG } from "@/lib/gear/bonus-catalog";
 
 const SLOTS = Object.keys(SLOT_TO_COLLECTION);
 const fieldClass = "rounded border border-[#b4821b] bg-white px-2 py-1 text-sm text-[#3C0000]";
@@ -88,6 +89,13 @@ export default function ReviewItem({
 
   return (
     <article className="grid gap-4 rounded-lg border-2 border-[#b4821b] bg-[#C4AC89] p-4 text-[#3C0000] md:grid-cols-2">
+      {/* Canonical bonus-name suggestions (freeform still allowed for cards/rare). */}
+      <datalist id="bonus-catalog">
+        {BONUS_CATALOG.map((b) => (
+          <option key={b} value={b} />
+        ))}
+      </datalist>
+
       {/* Left: editable form (what will be saved). */}
       <div className="flex flex-col gap-2">
         <div className="flex gap-2">
@@ -134,6 +142,7 @@ export default function ReviewItem({
           {bonusRows.map((r, i) => (
             <div key={i} className="flex gap-1">
               <input
+                list="bonus-catalog"
                 value={r.key}
                 onChange={(e) => setRow(i, { key: e.target.value })}
                 placeholder="Stat (e.g. Health)"
