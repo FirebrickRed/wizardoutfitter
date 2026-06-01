@@ -165,8 +165,6 @@ export default function WizardDrawer() {
     activeWizard,
     setActiveId,
     create,
-    update,
-    remove,
     unequip,
     saveBuild,
     loadBuild,
@@ -174,8 +172,6 @@ export default function WizardDrawer() {
   } = useWizards();
   const [open, setOpen] = useState(false);
   const [creating, setCreating] = useState(false);
-  const [confirmId, setConfirmId] = useState<string | null>(null);
-  const [editingId, setEditingId] = useState<string | null>(null);
   const [savingBuild, setSavingBuild] = useState(false);
   const [buildName, setBuildName] = useState("");
   const [baseStats, setBaseStats] = useState<BaseStatsRow | null>(null);
@@ -231,8 +227,6 @@ export default function WizardDrawer() {
             {wizards.length === 0 && <p className="px-1 py-2 text-sm">No wizards yet.</p>}
             {wizards.map((w) => {
               const active = w.id === activeId;
-              const editing = editingId === w.id;
-              const confirming = confirmId === w.id;
               const equippedSlots = SLOT_ORDER.filter((s) => w.equipped?.[s]);
               const totals = sumEquippedBonuses(w.equipped);
               const gearBySlug = sumEquippedBySlug(w.equipped);
@@ -267,81 +261,10 @@ export default function WizardDrawer() {
                         </span>
                       </span>
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setEditingId(editing ? null : w.id);
-                        setConfirmId(null);
-                      }}
-                      aria-label={`Edit ${w.name}`}
-                      className="rounded px-1 text-stone-600 hover:text-[#3C0000]"
-                    >
-                      ✎
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setConfirmId(w.id);
-                        setEditingId(null);
-                      }}
-                      aria-label={`Delete ${w.name}`}
-                      className="rounded px-1 text-stone-600 hover:text-[#3C0000]"
-                    >
-                      ×
-                    </button>
                   </div>
 
-                  {/* Edit form. */}
-                  {editing && (
-                    <div className="border-t border-black/40 p-2">
-                      <WizardForm
-                        key={`edit-${w.id}`}
-                        initial={{
-                          name: w.name,
-                          school: String(w.school),
-                          level: String(w.level),
-                          gender: w.gender ?? "",
-                        }}
-                        submitLabel="Save"
-                        onSubmit={(v) => {
-                          update(w.id, toWizardData(v));
-                          setEditingId(null);
-                        }}
-                        onCancel={() => setEditingId(null)}
-                      />
-                    </div>
-                  )}
-
-                  {/* Confirm before deleting. */}
-                  {confirming && !editing && (
-                    <div className="border-t border-black/40 p-2 text-xs text-stone-700">
-                      <p className="mb-2">
-                        Delete <span className="font-semibold">{w.name}</span>?
-                      </p>
-                      <div className="flex gap-2">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            remove(w.id);
-                            setConfirmId(null);
-                          }}
-                          className="rounded bg-[#3C0000] px-2 py-1 font-semibold text-white hover:brightness-125"
-                        >
-                          Delete
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setConfirmId(null)}
-                          className="rounded border border-black px-2 py-1 hover:bg-white"
-                        >
-                          Cancel
-                        </button>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Selected wizard: equipped gear + summed gear stats + builds. */}
-                  {active && !confirming && !editing && (
+                  {/* Selected wizard: equipped gear + stats + builds. */}
+                  {active && (
                     <div className="border-t border-black/40 px-3 py-2 text-xs text-stone-700">
                       <p className="font-semibold uppercase tracking-wide">Equipped</p>
                       {equippedSlots.length === 0 ? (
