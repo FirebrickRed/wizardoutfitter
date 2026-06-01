@@ -61,12 +61,11 @@ delete). The user adopted the modern publishable/secret key names (not anon/serv
 2. ~~Tune the stat catalog~~ **DONE** — `filter-params.ts` now uses real slugs
    (`outgoing_life_healing`, `incoming_life_healing`, `*_accuracy`, `*_critical_block`,
    `shadow_pip`, `stun_resistance`, `energy`, plus the per-school damage/resist/etc.).
-3. **Migrate `BaseStats`** → a new **`base_stats`** table (still TODO). Structure is now
-   known: 7 per-school docs (`FireSchool`, `IceSchool`, …) each with a `Level` array where
-   index = level; entries hold `Health`, `Mana`, `Energy`, `Pip Conversion`, `Pip Chance`,
-   `Total Training Points`, etc. (index 0 is a zeroed placeholder with differently-cased
-   keys). Flatten to rows `(school, level, health, mana, energy, pip_conversion, …)`.
-   Used to add base stats on top of the gear-stat sum in the wizard panel.
+3. ~~Migrate `BaseStats`~~ **DONE.** `supabase/base_stats.sql` (standalone — run separately
+   from schema.sql) + `scripts/migrate-base-stats.mjs` loaded **910 rows** into `base_stats`
+   `(school, level, health, mana, energy, pip_conversion, pip_chance, training_points)` —
+   7 schools × 130 levels. `/api/base-stats?school=&level=` serves a row; the wizard panel
+   shows base (+gear) = total. (Dropped the XP/leveling fields as non-stats.)
 
 ## Left "wizard" drawer — BUILT (localStorage v1)
 
@@ -88,8 +87,9 @@ school **icon buttons** + ♀/♂ gender toggles (optional). Delete uses an **in
 wizard's slot = item Type); the selected wizard's drawer panel lists equipped gear per
 slot (with unequip ×) and sums the **gear** bonus contribution (`lib/wizards/stats.ts`).
 Equipped gear is stored on the wizard in localStorage.
-**Still TODO:** **base** stats (from level/school) added on top of the gear sum — needs
-the `base_stats` migration; editing a wizard; possibly move delete to an account page. Spec below.
+**Done since:** wizard editing (✎, shared WizardForm); base stats wired in — the panel
+shows Health/Mana/Energy/Pip Conversion/Pip Chance as base (+gear) = total via
+`/api/base-stats`. **Still TODO:** maybe move delete to an account page; stat icons. Spec below.
 
 ### Original spec
 A collapsible left drawer for managing wizards to gear up. **localStorage first**
