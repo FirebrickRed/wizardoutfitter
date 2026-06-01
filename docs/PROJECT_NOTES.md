@@ -53,18 +53,20 @@ delete). The user adopted the modern publishable/secret key names (not anon/serv
 
 ## Pending data tasks
 
-1. **Run the real migration** after the Firestore read quota resets:
-   `node --env-file=.env.local scripts/migrate-to-supabase.mjs`. It reads each gear
-   collection once, parses bonuses → `gear_stat`, and sets `story_quest_id` by
-   slug-matching the scraped quest name. Replaces the demo seed. Reports the quest
-   match rate (matching is partial — side quests aren't in `story_quests`).
-2. **Migrate `BaseStats`** (Firestore collection; per-school docs like `BalanceSchool`,
-   `DeathSchool`) into a new, better-named **`base_stats`** table — its own table, NOT
-   bolted onto gear. **Inspect its real structure first** (likely per-school, per-level
-   base values such as max health). Used to compute a wizard's base stats from
-   school + level. Add to `schema.sql` + the migration script once structure is known.
-3. After migration, **tune the stat-catalog labels** in `filter-params.ts` to the stat
-   slugs that actually appear in the real data.
+1. ~~Run the real migration~~ **DONE.** `scripts/migrate-to-supabase.mjs` loaded
+   **12,488 gear + 58,128 stat rows** and linked **217** items to story quests (the rest
+   are side/retired quests absent from `story_quests`). Re-runnable (clears gear first).
+   Counts: Hats 4200, Boots 4172, Robes 4116. `scripts/analyze-stats.mjs` lists the real
+   stat vocabulary (517 distinct slugs).
+2. ~~Tune the stat catalog~~ **DONE** — `filter-params.ts` now uses real slugs
+   (`outgoing_life_healing`, `incoming_life_healing`, `*_accuracy`, `*_critical_block`,
+   `shadow_pip`, `stun_resistance`, `energy`, plus the per-school damage/resist/etc.).
+3. **Migrate `BaseStats`** → a new **`base_stats`** table (still TODO). Structure is now
+   known: 7 per-school docs (`FireSchool`, `IceSchool`, …) each with a `Level` array where
+   index = level; entries hold `Health`, `Mana`, `Energy`, `Pip Conversion`, `Pip Chance`,
+   `Total Training Points`, etc. (index 0 is a zeroed placeholder with differently-cased
+   keys). Flatten to rows `(school, level, health, mana, energy, pip_conversion, …)`.
+   Used to add base stats on top of the gear-stat sum in the wizard panel.
 
 ## Left "wizard" drawer — BUILT (localStorage v1)
 
