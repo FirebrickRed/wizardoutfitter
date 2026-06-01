@@ -2,6 +2,27 @@ import type { GearItem } from "@/lib/gear/types";
 
 export type StatTotal = { name: string; value: number; percent: boolean };
 
+/** Slugify a bonus name the same way the migration does: "Fire Damage" -> "fire_damage". */
+export function statSlug(name: string): string {
+  return name.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+}
+
+/** Sum equipped gear bonuses keyed by slug (matches base_stats columns / stat slugs). */
+export function sumEquippedBySlug(
+  equipped: Record<string, GearItem> | undefined,
+): Record<string, number> {
+  const totals: Record<string, number> = {};
+  for (const item of Object.values(equipped ?? {})) {
+    for (const [name, raw] of Object.entries(item.Bonuses ?? {})) {
+      const parsed = parseBonusValue(raw);
+      if (!parsed) continue;
+      const slug = statSlug(name);
+      totals[slug] = (totals[slug] ?? 0) + parsed.value;
+    }
+  }
+  return totals;
+}
+
 /** Parse a bonus value string ("+258 Max", "+12%") into a number + percent flag. */
 export function parseBonusValue(
   raw: unknown,

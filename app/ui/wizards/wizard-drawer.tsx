@@ -1,14 +1,38 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import { schoolIcon, SLOT_TO_COLLECTION } from "@/lib/gear/types";
 import { WIZARD_SCHOOLS, type WizardGender } from "@/lib/wizards/types";
 import { useWizards } from "@/lib/wizards/use-wizards";
-import { sumEquippedBonuses } from "@/lib/wizards/stats";
+import { statSlug, sumEquippedBonuses, sumEquippedBySlug } from "@/lib/wizards/stats";
 
 const emptyForm = { name: "", school: "Fire", level: "1", gender: "" };
 const SLOT_ORDER = Object.keys(SLOT_TO_COLLECTION);
+// Slugs shown in the base-stats section (so they're not repeated in "From gear").
+const BASE_SLUGS = new Set(["health", "mana", "energy", "pip_conversion", "pip_chance"]);
+
+type BaseStatsRow = {
+  health: number;
+  mana: number;
+  energy: number;
+  pip_conversion: number;
+  pip_chance: number;
+  training_points: number;
+};
+
+// A "base + gear = total" stat line (shows the breakdown only when gear adds to it).
+function StatLine({ label, base, gear }: { label: string; base: number; gear: number }) {
+  return (
+    <li className="flex justify-between gap-2">
+      <span>{label}</span>
+      <span className="font-semibold">
+        {base + gear}
+        {gear ? <span className="font-normal text-stone-600"> ({base}+{gear})</span> : null}
+      </span>
+    </li>
+  );
+}
 
 type FormValues = { name: string; school: string; level: string; gender: string };
 
@@ -138,6 +162,7 @@ export default function WizardDrawer() {
   const {
     wizards,
     activeId,
+    activeWizard,
     setActiveId,
     create,
     update,
@@ -153,6 +178,27 @@ export default function WizardDrawer() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [savingBuild, setSavingBuild] = useState(false);
   const [buildName, setBuildName] = useState("");
+  const [baseStats, setBaseStats] = useState<BaseStatsRow | null>(null);
+
+  // Fetch the active wizard's base stats (by school + level) from Supabase.
+  const aId = activeWizard?.id;
+  const aSchool = activeWizard?.school;
+  const aLevel = activeWizard?.level;
+  useEffect(() => {
+    if (!aId || aSchool == null || aLevel == null) return;
+    let cancelled = false;
+    fetch(`/api/base-stats?school=${encodeURIComponent(String(aSchool))}&level=${aLevel}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (!cancelled) setBaseStats(d);
+      })
+      .catch(() => {
+        if (!cancelled) setBaseStats(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [aId, aSchool, aLevel]);
 
   function startCreate() {
     setOpen(true);
@@ -189,6 +235,8 @@ export default function WizardDrawer() {
               const confirming = confirmId === w.id;
               const equippedSlots = SLOT_ORDER.filter((s) => w.equipped?.[s]);
               const totals = sumEquippedBonuses(w.equipped);
+              const gearBySlug = sumEquippedBySlug(w.equipped);
+              const gearOther = totals.filter((t) => !BASE_SLUGS.has(statSlug(t.name)));
               return (
                 <div
                   key={w.id}
@@ -321,12 +369,37 @@ export default function WizardDrawer() {
                         </ul>
                       )}
 
-                      <p className="font-semibold uppercase tracking-wide">Stats from gear</p>
-                      {totals.length === 0 ? (
+                      <p className="font-semibold uppercase tracking-wide">
+                        Stats{baseStats ? ` (Lvl ${w.level} ${w.school})` : ""}
+                      </p>
+                      {baseStats ? (
+                        <ul className="mb-2 space-y-0.5">
+                          <StatLine label="Health" base={baseStats.health} gear={gearBySlug.health ?? 0} />
+                          <StatLine label="Mana" base={baseStats.mana} gear={gearBySlug.mana ?? 0} />
+                          <StatLine label="Energy" base={baseStats.energy} gear={gearBySlug.energy ?? 0} />
+                          <StatLine
+                            label="Pip Conversion"
+                            base={baseStats.pip_conversion}
+                            gear={gearBySlug.pip_conversion ?? 0}
+                          />
+                          <StatLine
+                            label="Pip Chance"
+                            base={baseStats.pip_chance}
+                            gear={gearBySlug.pip_chance ?? 0}
+                          />
+                        </ul>
+                      ) : (
+                        <p className="mb-2 text-stone-600">
+                          No base stats for Lvl {w.level} {w.school}.
+                        </p>
+                      )}
+
+                      <p className="font-semibold uppercase tracking-wide">From gear</p>
+                      {gearOther.length === 0 ? (
                         <p className="text-stone-600">—</p>
                       ) : (
                         <ul className="space-y-0.5">
-                          {totals.map((t) => (
+                          {gearOther.map((t) => (
                             <li key={t.name} className="flex justify-between gap-2">
                               <span className="min-w-0 truncate">{t.name}</span>
                               <span className="shrink-0 font-semibold">
@@ -337,9 +410,6 @@ export default function WizardDrawer() {
                           ))}
                         </ul>
                       )}
-                      <p className="mt-1 text-stone-500">
-                        Base stats (from level &amp; school) come with the data migration.
-                      </p>
 
                       <p className="mt-2 font-semibold uppercase tracking-wide">Builds</p>
                       {(w.builds ?? []).length > 0 && (
