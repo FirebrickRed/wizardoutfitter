@@ -31,20 +31,28 @@ export function prettyStat(slug: string): string {
     .join(" ");
 }
 
-/** Stats whose slug depends on a chosen school focus: focus "fire" -> "fire_damage". */
+/**
+ * Stats whose slug depends on a chosen school focus: focus "fire" -> "fire_damage",
+ * focus "global" -> "global_damage". Slugs match the real migrated data.
+ */
 export const FOCUS_STATS = [
   { key: "damage", label: "Damage", suffix: "%" },
   { key: "resistance", label: "Resistance", suffix: "%" },
+  { key: "accuracy", label: "Accuracy", suffix: "%" },
   { key: "critical", label: "Critical", suffix: "" },
+  { key: "critical_block", label: "Critical Block", suffix: "" },
   { key: "armor_piercing", label: "Armor Piercing", suffix: "%" },
 ] as const;
 
-/** Stats that are always global (school-independent). */
+/** Stats that are always global (school-independent). Slugs match the real data. */
 export const GLOBAL_STATS = [
   { slug: "health", label: "Max Health", suffix: "" },
   { slug: "power_pip", label: "Power Pip", suffix: "%" },
-  { slug: "outgoing_healing", label: "Outgoing Healing", suffix: "%" },
-  { slug: "incoming_healing", label: "Incoming Healing", suffix: "%" },
+  { slug: "shadow_pip", label: "Shadow Pip", suffix: "%" },
+  { slug: "outgoing_life_healing", label: "Outgoing Healing", suffix: "%" },
+  { slug: "incoming_life_healing", label: "Incoming Healing", suffix: "%" },
+  { slug: "stun_resistance", label: "Stun Resistance", suffix: "%" },
+  { slug: "energy", label: "Energy", suffix: "" },
 ] as const;
 
 export type ParamRecord = Record<string, string | string[] | undefined>;
