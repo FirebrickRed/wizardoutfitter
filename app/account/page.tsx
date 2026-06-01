@@ -9,12 +9,20 @@ export default function AccountPage() {
       <p className="mb-6 max-w-prose text-stone-700">
         User accounts are coming. For now, this is where you can contribute gear.
       </p>
-      <Link
-        href="/account/submit"
-        className="inline-block rounded-lg border-2 border-[#b4821b] bg-[#3C0000] px-5 py-3 text-white hover:bg-[#7a2323]"
-      >
-        Submit gear
-      </Link>
+      <div className="flex flex-wrap gap-3">
+        <Link
+          href="/account/submit"
+          className="inline-block rounded-lg border-2 border-[#b4821b] bg-[#3C0000] px-5 py-3 text-white hover:bg-[#7a2323]"
+        >
+          Submit gear
+        </Link>
+        <Link
+          href="/account/review"
+          className="inline-block rounded-lg border-2 border-[#b4821b] px-5 py-3 text-[#3C0000] hover:bg-[#C4AC89]"
+        >
+          Review submissions (admin)
+        </Link>
+      </div>
     </div>
   );
 }

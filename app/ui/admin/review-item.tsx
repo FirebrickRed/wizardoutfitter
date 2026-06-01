@@ -1,0 +1,205 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { SLOT_TO_COLLECTION } from "@/lib/gear/types";
+import { SCHOOLS } from "@/lib/gear/filter-params";
+
+const SLOTS = Object.keys(SLOT_TO_COLLECTION);
+const fieldClass = "rounded border border-[#b4821b] bg-white px-2 py-1 text-sm text-[#3C0000]";
+
+type ExistingGear = { id: number; level: number; bonuses: Record<string, string> | null } | null;
+
+export default function ReviewItem({
+  submission,
+}: {
+  submission: { id: number; note: string | null; imageUrl: string | null };
+}) {
+  const router = useRouter();
+  const [name, setName] = useState("");
+  const [type, setType] = useState(SLOTS[0]);
+  const [school, setSchool] = useState("Any");
+  const [level, setLevel] = useState("1");
+  const [bonusRows, setBonusRows] = useState<{ key: string; value: string }[]>([{ key: "", value: "" }]);
+  const [existing, setExisting] = useState<ExistingGear>(null);
+  const [checked, setChecked] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  function setRow(i: number, patch: Partial<{ key: string; value: string }>) {
+    setBonusRows((rows) => rows.map((r, idx) => (idx === i ? { ...r, ...patch } : r)));
+  }
+  const buildBonuses = () => {
+    const out: Record<string, string> = {};
+    for (const r of bonusRows) if (r.key.trim()) out[r.key.trim()] = r.value;
+    return out;
+  };
+
+  async function checkExisting() {
+    if (!name.trim()) return;
+    const res = await fetch(
+      `/api/admin/gear-lookup?type=${encodeURIComponent(type)}&name=${encodeURIComponent(name.trim())}`,
+    );
+    setExisting(res.ok ? await res.json() : null);
+    setChecked(true);
+  }
+
+  async function approve() {
+    if (!name.trim()) {
+      setError("Name is required.");
+      return;
+    }
+    setBusy(true);
+    setError("");
+    const res = await fetch("/api/admin/approve", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        submissionId: submission.id,
+        name,
+        type,
+        school,
+        level: Number(level) || 0,
+        bonuses: buildBonuses(),
+      }),
+    });
+    if (res.ok) router.refresh();
+    else {
+      const d = await res.json().catch(() => ({}));
+      setError(d.error ?? "Approve failed.");
+      setBusy(false);
+    }
+  }
+
+  async function reject() {
+    setBusy(true);
+    setError("");
+    const res = await fetch("/api/admin/reject", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ submissionId: submission.id }),
+    });
+    if (res.ok) router.refresh();
+    else {
+      setError("Reject failed.");
+      setBusy(false);
+    }
+  }
+
+  return (
+    <article className="grid gap-4 rounded-lg border-2 border-[#b4821b] bg-[#C4AC89] p-4 text-[#3C0000] md:grid-cols-2">
+      {/* Left: editable form (what will be saved). */}
+      <div className="flex flex-col gap-2">
+        <div className="flex gap-2">
+          <label className="flex flex-1 flex-col gap-1 text-xs uppercase">
+            Name
+            <input value={name} onChange={(e) => setName(e.target.value)} onBlur={checkExisting} className={fieldClass} />
+          </label>
+          <label className="flex flex-col gap-1 text-xs uppercase">
+            Type
+            <select value={type} onChange={(e) => setType(e.target.value)} onBlur={checkExisting} className={fieldClass}>
+              {SLOTS.map((s) => (
+                <option key={s} value={s}>{s}</option>
+              ))}
+            </select>
+          </label>
+        </div>
+
+        <div className="flex gap-2">
+          <label className="flex flex-1 flex-col gap-1 text-xs uppercase">
+            School
+            <select value={school} onChange={(e) => setSchool(e.target.value)} className={fieldClass}>
+              <option value="Any">Any</option>
+              {SCHOOLS.map((s) => (
+                <option key={s} value={s}>{s}</option>
+              ))}
+            </select>
+          </label>
+          <label className="flex flex-col gap-1 text-xs uppercase">
+            Level
+            <input type="number" min={0} value={level} onChange={(e) => setLevel(e.target.value)} className={`${fieldClass} w-20`} />
+          </label>
+        </div>
+
+        {checked && (
+          <p className={existing ? "text-xs text-amber-800" : "text-xs text-green-800"}>
+            {existing
+              ? `⚠ Updates existing item #${existing.id} (Lvl ${existing.level}) — approving overwrites its bonuses.`
+              : "✓ New item."}
+          </p>
+        )}
+
+        <p className="mt-1 text-xs font-semibold uppercase">Bonuses</p>
+        <div className="flex flex-col gap-1">
+          {bonusRows.map((r, i) => (
+            <div key={i} className="flex gap-1">
+              <input
+                value={r.key}
+                onChange={(e) => setRow(i, { key: e.target.value })}
+                placeholder="Stat (e.g. Health)"
+                className={`${fieldClass} flex-1`}
+              />
+              <input
+                value={r.value}
+                onChange={(e) => setRow(i, { value: e.target.value })}
+                placeholder="+258 Max"
+                className={`${fieldClass} w-28`}
+              />
+              <button
+                type="button"
+                onClick={() => setBonusRows((rows) => rows.filter((_, idx) => idx !== i))}
+                aria-label="Remove bonus"
+                className="px-2 text-stone-600 hover:text-[#3C0000]"
+              >
+                ×
+              </button>
+            </div>
+          ))}
+          <button
+            type="button"
+            onClick={() => setBonusRows((rows) => [...rows, { key: "", value: "" }])}
+            className="self-start rounded border border-[#b4821b] px-2 py-1 text-xs hover:bg-white"
+          >
+            + Add bonus
+          </button>
+        </div>
+
+        {submission.note && <p className="mt-1 text-xs text-stone-700">Note: {submission.note}</p>}
+        {error && <p className="text-sm text-red-800">{error}</p>}
+
+        <div className="mt-2 flex gap-2">
+          <button
+            type="button"
+            onClick={approve}
+            disabled={busy}
+            className="rounded bg-[#3C0000] px-4 py-2 font-semibold text-white hover:brightness-125 disabled:opacity-60"
+          >
+            Approve → add to database
+          </button>
+          <button
+            type="button"
+            onClick={reject}
+            disabled={busy}
+            className="rounded border border-[#b4821b] px-4 py-2 hover:bg-white disabled:opacity-60"
+          >
+            Reject
+          </button>
+        </div>
+      </div>
+
+      {/* Right: the submitted screenshot. */}
+      <div className="flex items-start justify-center">
+        {submission.imageUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element -- admin tool; signed URL, not worth next/image config
+          <img
+            src={submission.imageUrl}
+            alt="Submitted item screenshot"
+            className="max-h-[28rem] w-auto rounded border border-black"
+          />
+        ) : (
+          <p className="text-stone-600">No image.</p>
+        )}
+      </div>
+    </article>
+  );
+}
