@@ -1,41 +1,162 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useState } from "react";
 import Image from "next/image";
 import { schoolIcon, SLOT_TO_COLLECTION } from "@/lib/gear/types";
-import { WIZARD_SCHOOLS } from "@/lib/wizards/types";
+import { WIZARD_SCHOOLS, type WizardGender } from "@/lib/wizards/types";
 import { useWizards } from "@/lib/wizards/use-wizards";
 import { sumEquippedBonuses } from "@/lib/wizards/stats";
 
 const emptyForm = { name: "", school: "Fire", level: "1", gender: "" };
 const SLOT_ORDER = Object.keys(SLOT_TO_COLLECTION);
 
+type FormValues = { name: string; school: string; level: string; gender: string };
+
+function toWizardData(v: FormValues): {
+  name: string;
+  school: string;
+  level: number;
+  gender?: WizardGender;
+} {
+  return {
+    name: v.name.trim(),
+    school: v.school,
+    level: Number(v.level) || 1,
+    gender: v.gender === "male" || v.gender === "female" ? (v.gender as WizardGender) : undefined,
+  };
+}
+
+// Shared create/edit form (name, school icons, level, ♀/♂ gender). Re-mount with a
+// `key` to reset it to fresh `initial` values.
+function WizardForm({
+  initial,
+  submitLabel,
+  onSubmit,
+  onCancel,
+}: {
+  initial: FormValues;
+  submitLabel: string;
+  onSubmit: (values: FormValues) => void;
+  onCancel: () => void;
+}) {
+  const [form, setForm] = useState(initial);
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (!form.name.trim()) return;
+        onSubmit(form);
+      }}
+      className="rounded border border-black bg-[#C4AC89] p-2 text-[#3C0000]"
+    >
+      <input
+        autoFocus
+        value={form.name}
+        onChange={(e) => setForm({ ...form, name: e.target.value })}
+        placeholder="Wizard name"
+        className="w-full rounded border border-black bg-white px-2 py-1 text-sm text-[#3C0000]"
+      />
+
+      <p className="mt-2 text-xs font-semibold uppercase tracking-wide">School</p>
+      <div className="mt-1 flex flex-wrap gap-1">
+        {WIZARD_SCHOOLS.map((s) => (
+          <button
+            key={s}
+            type="button"
+            title={s}
+            aria-pressed={form.school === s}
+            onClick={() => setForm({ ...form, school: s })}
+            className={`rounded border p-0.5 ${
+              form.school === s ? "border-black bg-white" : "border-transparent opacity-70 hover:opacity-100"
+            }`}
+          >
+            <Image src={schoolIcon(s)} alt={s} width={24} height={24} />
+          </button>
+        ))}
+      </div>
+
+      <label className="mt-2 block text-xs font-semibold uppercase tracking-wide">
+        Level
+        <input
+          type="number"
+          min={1}
+          max={170}
+          value={form.level}
+          onChange={(e) => setForm({ ...form, level: e.target.value })}
+          className="ml-2 w-16 rounded border border-black bg-white px-2 py-1 text-sm text-[#3C0000]"
+        />
+      </label>
+
+      <p className="mt-2 text-xs font-semibold uppercase tracking-wide">
+        Gender <span className="text-stone-600">(optional)</span>
+      </p>
+      <div className="mt-1 flex gap-1">
+        <button
+          type="button"
+          title="Female"
+          aria-pressed={form.gender === "female"}
+          onClick={() => setForm({ ...form, gender: form.gender === "female" ? "" : "female" })}
+          className={`rounded border px-3 py-1 text-lg leading-none ${
+            form.gender === "female" ? "border-black bg-white" : "border-transparent opacity-70 hover:opacity-100"
+          }`}
+        >
+          ♀
+        </button>
+        <button
+          type="button"
+          title="Male"
+          aria-pressed={form.gender === "male"}
+          onClick={() => setForm({ ...form, gender: form.gender === "male" ? "" : "male" })}
+          className={`rounded border px-3 py-1 text-lg leading-none ${
+            form.gender === "male" ? "border-black bg-white" : "border-transparent opacity-70 hover:opacity-100"
+          }`}
+        >
+          ♂
+        </button>
+      </div>
+
+      <div className="mt-3 flex gap-2">
+        <button
+          type="submit"
+          className="flex-1 rounded bg-[#896646] px-2 py-1 text-sm font-semibold text-white hover:brightness-110"
+        >
+          {submitLabel}
+        </button>
+        <button
+          type="button"
+          onClick={onCancel}
+          className="rounded border border-black px-2 py-1 text-sm hover:bg-white"
+        >
+          Cancel
+        </button>
+      </div>
+    </form>
+  );
+}
+
 export default function WizardDrawer() {
-  const { wizards, activeId, setActiveId, create, remove, unequip, saveBuild, loadBuild, deleteBuild } =
-    useWizards();
+  const {
+    wizards,
+    activeId,
+    setActiveId,
+    create,
+    update,
+    remove,
+    unequip,
+    saveBuild,
+    loadBuild,
+    deleteBuild,
+  } = useWizards();
   const [open, setOpen] = useState(false);
   const [creating, setCreating] = useState(false);
   const [confirmId, setConfirmId] = useState<string | null>(null);
-  const [form, setForm] = useState(emptyForm);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [savingBuild, setSavingBuild] = useState(false);
   const [buildName, setBuildName] = useState("");
 
   function startCreate() {
     setOpen(true);
     setCreating(true);
-  }
-
-  function submit(e: FormEvent) {
-    e.preventDefault();
-    if (!form.name.trim()) return;
-    create({
-      name: form.name.trim(),
-      school: form.school,
-      level: Number(form.level) || 1,
-      gender: form.gender === "male" || form.gender === "female" ? form.gender : undefined,
-    });
-    setForm(emptyForm);
-    setCreating(false);
   }
 
   return (
@@ -64,6 +185,8 @@ export default function WizardDrawer() {
             {wizards.length === 0 && <p className="px-1 py-2 text-sm">No wizards yet.</p>}
             {wizards.map((w) => {
               const active = w.id === activeId;
+              const editing = editingId === w.id;
+              const confirming = confirmId === w.id;
               const equippedSlots = SLOT_ORDER.filter((s) => w.equipped?.[s]);
               const totals = sumEquippedBonuses(w.equipped);
               return (
@@ -98,7 +221,21 @@ export default function WizardDrawer() {
                     </button>
                     <button
                       type="button"
-                      onClick={() => setConfirmId(w.id)}
+                      onClick={() => {
+                        setEditingId(editing ? null : w.id);
+                        setConfirmId(null);
+                      }}
+                      aria-label={`Edit ${w.name}`}
+                      className="rounded px-1 text-stone-600 hover:text-[#3C0000]"
+                    >
+                      ✎
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setConfirmId(w.id);
+                        setEditingId(null);
+                      }}
                       aria-label={`Delete ${w.name}`}
                       className="rounded px-1 text-stone-600 hover:text-[#3C0000]"
                     >
@@ -106,8 +243,29 @@ export default function WizardDrawer() {
                     </button>
                   </div>
 
+                  {/* Edit form. */}
+                  {editing && (
+                    <div className="border-t border-black/40 p-2">
+                      <WizardForm
+                        key={`edit-${w.id}`}
+                        initial={{
+                          name: w.name,
+                          school: String(w.school),
+                          level: String(w.level),
+                          gender: w.gender ?? "",
+                        }}
+                        submitLabel="Save"
+                        onSubmit={(v) => {
+                          update(w.id, toWizardData(v));
+                          setEditingId(null);
+                        }}
+                        onCancel={() => setEditingId(null)}
+                      />
+                    </div>
+                  )}
+
                   {/* Confirm before deleting. */}
-                  {confirmId === w.id && (
+                  {confirming && !editing && (
                     <div className="border-t border-black/40 p-2 text-xs text-stone-700">
                       <p className="mb-2">
                         Delete <span className="font-semibold">{w.name}</span>?
@@ -134,8 +292,8 @@ export default function WizardDrawer() {
                     </div>
                   )}
 
-                  {/* Selected wizard: equipped gear + summed gear stats. */}
-                  {active && confirmId !== w.id && (
+                  {/* Selected wizard: equipped gear + summed gear stats + builds. */}
+                  {active && !confirming && !editing && (
                     <div className="border-t border-black/40 px-3 py-2 text-xs text-stone-700">
                       <p className="font-semibold uppercase tracking-wide">Equipped</p>
                       {equippedSlots.length === 0 ? (
@@ -306,94 +464,16 @@ export default function WizardDrawer() {
             +
           </button>
         ) : creating ? (
-          <form onSubmit={submit} className="rounded border border-black bg-[#C4AC89] p-2 text-[#3C0000]">
-            <input
-              autoFocus
-              value={form.name}
-              onChange={(e) => setForm({ ...form, name: e.target.value })}
-              placeholder="Wizard name"
-              className="w-full rounded border border-black bg-white px-2 py-1 text-sm text-[#3C0000]"
-            />
-
-            <p className="mt-2 text-xs font-semibold uppercase tracking-wide">School</p>
-            <div className="mt-1 flex flex-wrap gap-1">
-              {WIZARD_SCHOOLS.map((s) => (
-                <button
-                  key={s}
-                  type="button"
-                  title={s}
-                  aria-pressed={form.school === s}
-                  onClick={() => setForm({ ...form, school: s })}
-                  className={`rounded border p-0.5 ${
-                    form.school === s
-                      ? "border-black bg-white"
-                      : "border-transparent opacity-70 hover:opacity-100"
-                  }`}
-                >
-                  <Image src={schoolIcon(s)} alt={s} width={24} height={24} />
-                </button>
-              ))}
-            </div>
-
-            <label className="mt-2 block text-xs font-semibold uppercase tracking-wide">
-              Level
-              <input
-                type="number"
-                min={1}
-                max={170}
-                value={form.level}
-                onChange={(e) => setForm({ ...form, level: e.target.value })}
-                className="ml-2 w-16 rounded border border-black bg-white px-2 py-1 text-sm text-[#3C0000]"
-              />
-            </label>
-
-            <p className="mt-2 text-xs font-semibold uppercase tracking-wide">
-              Gender <span className="text-stone-600">(optional)</span>
-            </p>
-            <div className="mt-1 flex gap-1">
-              <button
-                type="button"
-                title="Female"
-                aria-pressed={form.gender === "female"}
-                onClick={() => setForm({ ...form, gender: form.gender === "female" ? "" : "female" })}
-                className={`rounded border px-3 py-1 text-lg leading-none ${
-                  form.gender === "female" ? "border-black bg-white" : "border-transparent opacity-70 hover:opacity-100"
-                }`}
-              >
-                ♀
-              </button>
-              <button
-                type="button"
-                title="Male"
-                aria-pressed={form.gender === "male"}
-                onClick={() => setForm({ ...form, gender: form.gender === "male" ? "" : "male" })}
-                className={`rounded border px-3 py-1 text-lg leading-none ${
-                  form.gender === "male" ? "border-black bg-white" : "border-transparent opacity-70 hover:opacity-100"
-                }`}
-              >
-                ♂
-              </button>
-            </div>
-
-            <div className="mt-3 flex gap-2">
-              <button
-                type="submit"
-                className="flex-1 rounded bg-[#896646] px-2 py-1 text-sm font-semibold text-white hover:brightness-110"
-              >
-                Create
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setCreating(false);
-                  setForm(emptyForm);
-                }}
-                className="rounded border border-black px-2 py-1 text-sm hover:bg-white"
-              >
-                Cancel
-              </button>
-            </div>
-          </form>
+          <WizardForm
+            key="create"
+            initial={emptyForm}
+            submitLabel="Create"
+            onSubmit={(v) => {
+              create(toWizardData(v));
+              setCreating(false);
+            }}
+            onCancel={() => setCreating(false)}
+          />
         ) : (
           <button
             type="button"

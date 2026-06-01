@@ -164,6 +164,17 @@ export function useWizards() {
     });
   }, []);
 
+  const update = useCallback(
+    (id: string, patch: Partial<Pick<Wizard, "name" | "school" | "level" | "gender">>) => {
+      const snap = getSnapshot();
+      persist({
+        ...snap,
+        wizards: snap.wizards.map((w) => (w.id === id ? { ...w, ...patch } : w)),
+      });
+    },
+    [],
+  );
+
   const activeWizard = state.wizards.find((w) => w.id === state.activeId) ?? null;
 
   return {
@@ -172,6 +183,7 @@ export function useWizards() {
     activeWizard,
     setActiveId,
     create,
+    update,
     remove,
     equip,
     unequip,
