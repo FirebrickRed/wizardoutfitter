@@ -15,6 +15,7 @@ const SIMPLE = [
   "Stun Resistance",
   "Pip Conversion",
   "Pip Chance",
+  "Fishing Luck",
 ];
 
 const SCHOOLS = ["Global", "Fire", "Ice", "Storm", "Life", "Death", "Myth", "Balance"];

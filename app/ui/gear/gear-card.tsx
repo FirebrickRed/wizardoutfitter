@@ -36,56 +36,98 @@ function SchoolBadge({ school }: { school: string }) {
   );
 }
 
+// Bonus keys ending in "Card" are spell cards the item grants (e.g.
+// "Catch of the Day Card": "+1") — shown in their own section, not as stats.
+const isCardBonus = (name: string) => /\bcard\s*$/i.test(name);
+const cardLabel = (name: string) => name.replace(/\s*card\s*$/i, "");
+
+// Spell cards an item grants, listed at the bottom of the card.
+function CardsBlock({ cards }: { cards: [string, string][] }) {
+  if (cards.length === 0) return null;
+  return (
+    <div className="mt-3 border-t border-gold/30 pt-2">
+      <p className="mb-1 text-[11px] font-semibold uppercase tracking-widest text-amber-100/60">
+        Cards
+      </p>
+      <ul className="space-y-1 text-sm">
+        {cards.map(([name, value]) => (
+          <li key={name} className="flex items-baseline justify-between gap-3">
+            <span className="min-w-0 truncate text-amber-50">{cardLabel(name)}</span>
+            <span className="shrink-0 font-bold tabular-nums text-gold-light">{value}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 function BonusesFace({ item, compareTo }: { item: GearItem; compareTo?: GearItem | null }) {
   const own = item.Bonuses ?? {};
+  const cards = Object.entries(own).filter(([n]) => isCardBonus(n));
 
-  // Not comparing: just list this item's bonuses.
+  // Not comparing: list this item's stat bonuses, then its cards.
   if (!compareTo) {
-    const entries = Object.entries(own);
-    if (entries.length === 0) return <p className="text-sm text-amber-100/60">No bonuses.</p>;
+    const stats = Object.entries(own).filter(([n]) => !isCardBonus(n));
+    if (stats.length === 0 && cards.length === 0)
+      return <p className="text-sm text-amber-100/60">No bonuses.</p>;
     return (
-      <dl className="space-y-1.5 text-sm">
-        {entries.map(([name, value]) => (
-          <div key={name} className="flex items-baseline justify-between gap-3">
-            <dt className="min-w-0 truncate text-amber-100/70">{name}</dt>
-            <dd className="shrink-0 font-bold tabular-nums text-gold-light">{value}</dd>
-          </div>
-        ))}
-      </dl>
+      <>
+        {stats.length > 0 && (
+          <dl className="space-y-1.5 text-sm">
+            {stats.map(([name, value]) => (
+              <div key={name} className="flex items-baseline justify-between gap-3">
+                <dt className="min-w-0 truncate text-amber-100/70">{name}</dt>
+                <dd className="shrink-0 font-bold tabular-nums text-gold-light">{value}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+        <CardsBlock cards={cards} />
+      </>
     );
   }
 
-  // Comparing: own bonuses first, then stats the equipped item has that this lacks
-  // (shown as losses). A missing value on either side counts as 0.
+  // Comparing: own stat bonuses first, then stats the equipped item has that this
+  // lacks (shown as losses). Cards aren't diffed — just listed. 0 if missing.
   const theirs = compareTo.Bonuses ?? {};
-  const names = [...Object.keys(own), ...Object.keys(theirs).filter((n) => !(n in own))];
-  if (names.length === 0) return <p className="text-sm text-amber-100/60">No bonuses.</p>;
+  const names = [
+    ...Object.keys(own).filter((n) => !isCardBonus(n)),
+    ...Object.keys(theirs).filter((n) => !isCardBonus(n) && !(n in own)),
+  ];
 
   return (
-    <dl className="space-y-1.5 text-sm">
-      {names.map((name) => {
-        const mineRaw = own[name];
-        const mine = parseBonusValue(mineRaw);
-        const theirsParsed = parseBonusValue(theirs[name]);
-        const percent = mine?.percent ?? theirsParsed?.percent ?? false;
-        const diff = (mine?.value ?? 0) - (theirsParsed?.value ?? 0);
-        return (
-          <div key={name} className="flex items-baseline justify-between gap-3">
-            <dt className="min-w-0 truncate text-amber-100/70">{name}</dt>
-            <dd className="flex shrink-0 items-baseline gap-1 font-bold tabular-nums">
-              <span className={mineRaw ? "text-gold-light" : "text-amber-100/40"}>{mineRaw ?? "—"}</span>
-              {diff !== 0 && (
-                <span className={diff > 0 ? "text-green-300" : "text-red-300"}>
-                  {diff > 0 ? "↑+" : "↓−"}
-                  {Math.abs(diff)}
-                  {percent ? "%" : ""}
-                </span>
-              )}
-            </dd>
-          </div>
-        );
-      })}
-    </dl>
+    <>
+      {names.length > 0 && (
+        <dl className="space-y-1.5 text-sm">
+          {names.map((name) => {
+            const mineRaw = own[name];
+            const mine = parseBonusValue(mineRaw);
+            const theirsParsed = parseBonusValue(theirs[name]);
+            const percent = mine?.percent ?? theirsParsed?.percent ?? false;
+            const diff = (mine?.value ?? 0) - (theirsParsed?.value ?? 0);
+            return (
+              <div key={name} className="flex items-baseline justify-between gap-3">
+                <dt className="min-w-0 truncate text-amber-100/70">{name}</dt>
+                <dd className="flex shrink-0 items-baseline gap-1 font-bold tabular-nums">
+                  <span className={mineRaw ? "text-gold-light" : "text-amber-100/40"}>{mineRaw ?? "—"}</span>
+                  {diff !== 0 && (
+                    <span className={diff > 0 ? "text-green-300" : "text-red-300"}>
+                      {diff > 0 ? "↑+" : "↓−"}
+                      {Math.abs(diff)}
+                      {percent ? "%" : ""}
+                    </span>
+                  )}
+                </dd>
+              </div>
+            );
+          })}
+        </dl>
+      )}
+      {names.length === 0 && cards.length === 0 && (
+        <p className="text-sm text-amber-100/60">No bonuses.</p>
+      )}
+      <CardsBlock cards={cards} />
+    </>
   );
 }
 
