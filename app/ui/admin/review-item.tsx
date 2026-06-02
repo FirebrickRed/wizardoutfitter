@@ -16,11 +16,19 @@ type ExistingGear = { id: number; name: string; level: number; bonuses: Record<s
 export default function ReviewItem({
   submission,
 }: {
-  submission: { id: number; note: string | null; imageUrl: string | null };
+  submission: {
+    id: number;
+    note: string | null;
+    imageUrl: string | null;
+    parsed?: Record<string, unknown> | null;
+  };
 }) {
+  // The submitter may have told us the slot (the screenshot doesn't show it).
+  const hintedType =
+    typeof submission.parsed?.type === "string" ? (submission.parsed.type as string) : "";
   const router = useRouter();
   const [name, setName] = useState("");
-  const [type, setType] = useState(SLOTS[0]);
+  const [type, setType] = useState(SLOTS.includes(hintedType) ? hintedType : SLOTS[0]);
   const [school, setSchool] = useState("Any");
   const [level, setLevel] = useState("1");
   const [bonusRows, setBonusRows] = useState<{ key: string; value: string }[]>([{ key: "", value: "" }]);

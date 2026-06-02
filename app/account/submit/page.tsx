@@ -2,8 +2,10 @@
 
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import Image from "next/image";
+import { SLOT_TO_COLLECTION } from "@/lib/gear/types";
 import exampleImg from "../../../public/DragoonsVibrantHelm.png";
 
+const SLOTS = Object.keys(SLOT_TO_COLLECTION);
 type Status = "idle" | "sending" | "done" | "error";
 
 export default function SubmitGearPage() {
@@ -119,6 +121,18 @@ export default function SubmitGearPage() {
             <img src={previewUrl} alt="Selected screenshot" className="max-h-72 w-auto rounded border-2 border-[#b4821b]" />
           </div>
         )}
+
+        <label className="flex flex-col gap-1 text-sm text-[#3C0000]">
+          Item type (optional — the screenshot doesn&apos;t show the slot)
+          <select name="type" defaultValue="" className={fieldClass}>
+            <option value="">Not sure</option>
+            {SLOTS.map((s) => (
+              <option key={s} value={s}>
+                {s[0].toUpperCase() + s.slice(1)}
+              </option>
+            ))}
+          </select>
+        </label>
 
         <label className="flex flex-col gap-1 text-sm text-[#3C0000]">
           Note (optional)

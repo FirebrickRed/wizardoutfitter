@@ -20,6 +20,7 @@ export async function POST(request: Request) {
 
   const file = form.get("image");
   const note = String(form.get("note") ?? "").slice(0, 1000).trim();
+  const type = String(form.get("type") ?? "").trim();
 
   if (!(file instanceof File)) {
     return Response.json({ error: "Please choose a screenshot to upload." }, { status: 400 });
@@ -44,7 +45,7 @@ export async function POST(request: Request) {
 
   const { error: insertError } = await supabase
     .from("gear_submission")
-    .insert({ image_path: path, note: note || null });
+    .insert({ image_path: path, note: note || null, parsed: type ? { type } : null });
   if (insertError) {
     // Roll back the orphaned upload so a failed insert doesn't leave a file behind.
     await supabase.storage.from(SUBMISSIONS_BUCKET).remove([path]);
