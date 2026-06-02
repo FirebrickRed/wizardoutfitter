@@ -6,6 +6,7 @@ import { schoolIcon, SLOT_TO_COLLECTION } from "@/lib/gear/types";
 import { WIZARD_SCHOOLS, type WizardGender } from "@/lib/wizards/types";
 import { useWizards } from "@/lib/wizards/use-wizards";
 import { statSlug, sumEquippedBonuses, sumEquippedBySlug } from "@/lib/wizards/stats";
+import PublishLoadout from "@/app/ui/wizards/publish-loadout";
 
 const emptyForm = { name: "", school: "Fire", level: "1", gender: "" };
 const SLOT_ORDER = Object.keys(SLOT_TO_COLLECTION);
@@ -407,6 +408,8 @@ export default function WizardDrawer() {
                           Save current as build
                         </button>
                       )}
+
+                      <PublishLoadout wizard={w} />
                     </div>
                   )}
                 </div>

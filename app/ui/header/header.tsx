@@ -16,10 +16,10 @@ const backpackLinks = [
 ];
 
 const loadoutLinks = [
-  { href: "/loadout/stats", label: "Stats" },
-  { href: "/loadout/style", label: "Style" },
-  { href: "/loadout/saved", label: "Saved" },
-  { href: "/loadout/mine", label: "Mine" },
+  { href: "/loadouts/stats", label: "Stats" },
+  { href: "/loadouts/style", label: "Style" },
+  { href: "/loadouts/saved", label: "Saved" },
+  { href: "/loadouts/mine", label: "Mine" },
 ];
 
 
@@ -44,7 +44,7 @@ export default function Header({}: HeaderProps) {
     sectionLinks = backpackLinks;
   }
 
-  if (segment === "loadout") {
+  if (segment === "loadouts") {
     sectionLabel = "Loadout navigation";
     sectionLinks = loadoutLinks;
   }
