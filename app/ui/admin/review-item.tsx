@@ -131,7 +131,10 @@ export default function ReviewItem({
           >
             {parsing ? "Reading screenshot…" : "Parse screenshot (OCR)"}
           </button>
-          <span className="text-xs text-stone-600">OCR is rough — double-check everything.</span>
+          <span className="text-xs text-stone-600">
+            Fills name, level &amp; the numbers. Stat types are in-game icons OCR can&apos;t read —
+            pick each from the dropdown.
+          </span>
         </div>
 
         <div className="flex gap-2">
