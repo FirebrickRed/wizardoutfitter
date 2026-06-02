@@ -1,28 +1,83 @@
-@import url('https://fonts.googleapis.com/css2?family=Luckiest+Guy&display=swap');
 @import "tailwindcss";
 
-:root {
-  --background: #BB9F7A;
-  --foreground: #896646;
+/*
+  Wizard Outfitter palette — defined once here, used as Tailwind utilities
+  everywhere: bg-ink, text-ink, border-gold, hover:bg-rust, text-gold-light, …
+  Tailwind's default colors (stone-700, white, red-300, …) still work alongside.
+*/
+@theme {
+  --color-tan: #bb9f7a;        /* page background */
+  --color-parchment: #c4ac89;  /* light panels, cards, forms */
+  --color-sand: #a78968;       /* muted panel (e.g. a deselected wizard) */
+  --color-bark: #896646;       /* nav + drawer */
+  --color-bark-dark: #5a3e1f;  /* deep brown accents / borders */
+  --color-rust: #7a2323;       /* card bodies (light red) */
+  --color-rust-light: #9a3030; /* lit top of card gradients */
+  --color-ink: #3c0000;        /* headers / primary (dark red) */
+  --color-ink-deep: #2a0606;   /* deepest maroon (gradient floor) */
+  --color-gold: #b4821b;       /* borders + accents */
+  --color-gold-light: #f0c060; /* bright accent, values, active states */
+
+  /* Display = Luckiest Guy (logo/nav/titles); body = Nunito (everything else). */
+  --font-display: var(--ff-display), ui-sans-serif, cursive;
+  --font-sans: var(--ff-body), ui-sans-serif, system-ui, sans-serif;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+/* Chunky, game-like drop on display headings (the Luckiest Guy ones). */
+@utility text-game {
+  text-shadow: 0 2px 0 rgb(0 0 0 / 0.22);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #BB9F7A;
-    --foreground: #896646;
-  }
+/* Maroon card body: lit at the top-left, deepening to near-black. */
+@utility card-maroon {
+  background-image: linear-gradient(
+    155deg,
+    var(--color-rust-light),
+    var(--color-rust) 45%,
+    var(--color-ink-deep)
+  );
+}
+
+/* Dark header strip for cards/panels. */
+@utility card-header {
+  background-image: linear-gradient(
+    to bottom,
+    var(--color-ink),
+    var(--color-ink-deep)
+  );
+}
+
+/* Floating depth + a faint warm gold halo, the ChatGPT-mock finish. */
+@utility glow-gold {
+  box-shadow:
+    0 12px 26px -12px rgb(0 0 0 / 0.7),
+    0 0 18px -6px color-mix(in srgb, var(--color-gold) 55%, transparent);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: 'Luckiest Guy', cursive;
-  /* font-family: Arial, Helvetica, sans-serif; */
+  /* A soft parchment highlight up top gives the flat tan a little depth. */
+  background:
+    radial-gradient(900px 480px at 50% -160px,
+      color-mix(in srgb, var(--color-parchment) 75%, white), transparent),
+    var(--color-tan);
+  background-attachment: fixed;
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+/* Themed scrollbars so the brown UI carries through to the scroll track. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-bark) transparent;
+}
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-bark);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
 }

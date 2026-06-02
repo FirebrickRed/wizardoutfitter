@@ -5,26 +5,26 @@ import Link from "next/link";
 export default function AccountPage() {
   return (
     <div className="px-4 py-6">
-      <h1 className="mb-4 text-2xl text-[#3C0000]">Account</h1>
-      <p className="mb-6 max-w-prose text-stone-700">
+      <h1 className="font-display mb-4 text-3xl text-ink">Account</h1>
+      <p className="mb-6 max-w-prose text-bark-dark">
         User accounts are coming. For now, this is where you can contribute gear.
       </p>
       <div className="flex flex-wrap gap-3">
         <Link
           href="/account/submit"
-          className="inline-block rounded-lg border-2 border-[#b4821b] bg-[#3C0000] px-5 py-3 text-white hover:bg-[#7a2323]"
+          className="inline-block rounded-lg border border-gold/60 bg-rust px-5 py-3 font-display tracking-wide text-white transition-colors hover:bg-ink active:bg-ink"
         >
           Submit gear
         </Link>
         <Link
           href="/account/review"
-          className="inline-block rounded-lg border-2 border-[#b4821b] px-5 py-3 text-[#3C0000] hover:bg-[#C4AC89]"
+          className="inline-block rounded-lg border border-gold bg-parchment px-5 py-3 font-display tracking-wide text-ink transition-colors hover:bg-sand"
         >
           Review submissions (admin)
         </Link>
         <Link
           href="/account/loadout-review"
-          className="inline-block rounded-lg border-2 border-[#b4821b] px-5 py-3 text-[#3C0000] hover:bg-[#C4AC89]"
+          className="inline-block rounded-lg border border-gold bg-parchment px-5 py-3 font-display tracking-wide text-ink transition-colors hover:bg-sand"
         >
           Review loadouts (admin)
         </Link>

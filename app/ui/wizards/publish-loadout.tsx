@@ -19,7 +19,7 @@ export default function PublishLoadout({ wizard }: { wizard: Wizard }) {
   const [status, setStatus] = useState<"idle" | "sending" | "done" | "error">("idle");
   const [error, setError] = useState("");
 
-  const fieldClass = "rounded border border-black bg-white px-2 py-1 text-xs text-[#3C0000]";
+  const fieldClass = "rounded border border-black bg-white px-2 py-1 text-xs text-ink";
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -69,7 +69,7 @@ export default function PublishLoadout({ wizard }: { wizard: Wizard }) {
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="rounded border border-black bg-[#C4AC89] px-2 py-1 text-xs hover:bg-[#896646] hover:text-white"
+          className="rounded border border-black bg-parchment px-2 py-1 text-xs hover:bg-bark hover:text-white"
         >
           Publish as loadout
         </button>
@@ -107,7 +107,7 @@ export default function PublishLoadout({ wizard }: { wizard: Wizard }) {
             <button
               type="submit"
               disabled={status === "sending"}
-              className="rounded bg-[#896646] px-2 py-1 text-xs font-semibold text-white disabled:opacity-60"
+              className="rounded bg-bark px-2 py-1 text-xs font-semibold text-white disabled:opacity-60"
             >
               {status === "sending" ? "Publishing…" : "Publish"}
             </button>

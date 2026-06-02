@@ -19,8 +19,8 @@ export default function Pagination({
   const hasPrev = page > 1;
   const hasNext = page < totalPages;
 
-  const base = "rounded border-2 border-[#3C0000] px-4 py-2";
-  const enabled = "bg-[#896646] text-white hover:bg-[#3C0000]";
+  const base = "rounded border-2 border-ink px-4 py-2";
+  const enabled = "bg-bark text-white hover:bg-ink";
   const disabled = "pointer-events-none opacity-40";
 
   return (

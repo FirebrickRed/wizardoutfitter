@@ -35,7 +35,7 @@ export default function LoadoutReviewItem({ loadout }: { loadout: Loadout }) {
   }
 
   return (
-    <article className="rounded-lg border-2 border-[#b4821b] bg-[#C4AC89] p-3 text-[#3C0000]">
+    <article className="rounded-lg border-2 border-gold bg-parchment p-3 text-ink">
       <h2 className="text-base font-semibold">{loadout.title}</h2>
       <p className="text-xs text-stone-700">
         {loadout.kind} · {loadout.school} · Lvl {loadout.level}
@@ -57,7 +57,7 @@ export default function LoadoutReviewItem({ loadout }: { loadout: Loadout }) {
           type="button"
           onClick={() => act("/api/admin/loadout-approve")}
           disabled={busy}
-          className="rounded bg-[#3C0000] px-3 py-1 text-sm font-semibold text-white hover:brightness-125 disabled:opacity-60"
+          className="rounded bg-ink px-3 py-1 text-sm font-semibold text-white hover:brightness-125 disabled:opacity-60"
         >
           Approve
         </button>

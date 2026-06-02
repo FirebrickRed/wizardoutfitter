@@ -72,30 +72,36 @@ export default async function LoadoutsTabPage({
           {loadouts.map((l) => (
             <article
               key={l.id}
-              className="overflow-hidden rounded-lg border-2 border-[#b4821b] bg-[#7a2323] text-white shadow-md"
+              className="card-maroon glow-gold overflow-hidden rounded-2xl border border-gold/70 text-white"
             >
-              <header className="flex items-center gap-3 border-b-2 border-[#b4821b] bg-[#3c0000] px-3 py-2">
-                <Image src={schoolIcon(l.school)} alt={l.school} width={32} height={32} className="h-8 w-8 shrink-0" />
+              <header className="card-header flex items-center gap-3 border-b border-gold/60 px-3 py-2.5">
+                <Image
+                  src={schoolIcon(l.school)}
+                  alt={l.school}
+                  width={36}
+                  height={36}
+                  className="h-9 w-9 shrink-0 rounded-full bg-ink-deep ring-2 ring-gold/80"
+                />
                 <div className="min-w-0">
-                  <h2 className="truncate text-base leading-tight" title={l.title}>
+                  <h2 className="font-display truncate text-[15px] leading-tight text-amber-50" title={l.title}>
                     {l.title}
                   </h2>
-                  <p className="text-xs text-stone-100">
-                    {l.school} · Lvl {l.level}
+                  <p className="truncate text-xs text-amber-100/60">
+                    {l.school} · Level {l.level}
                     {l.author ? ` · by ${l.author}` : ""}
                   </p>
                 </div>
               </header>
-              <div className="px-3 py-2 text-sm">
-                <ul className="space-y-0.5">
+              <div className="px-4 py-3 text-sm">
+                <ul className="space-y-1">
                   {Object.entries(l.items ?? {}).map(([slot, it]) => (
-                    <li key={slot} className="flex justify-between gap-2">
-                      <span className="capitalize text-stone-300">{slot}</span>
-                      <span className="min-w-0 truncate font-semibold">{it.name ?? "—"}</span>
+                    <li key={slot} className="flex items-baseline justify-between gap-3">
+                      <span className="capitalize text-amber-100/70">{slot}</span>
+                      <span className="min-w-0 truncate font-semibold text-amber-50">{it.name ?? "—"}</span>
                     </li>
                   ))}
                 </ul>
-                {l.note && <p className="mt-2 text-xs text-stone-200">{l.note}</p>}
+                {l.note && <p className="mt-2 text-xs text-amber-100/60">{l.note}</p>}
               </div>
             </article>
           ))}

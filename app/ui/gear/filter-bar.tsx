@@ -16,8 +16,8 @@ import {
 } from "@/lib/gear/filter-params";
 
 const inputClass =
-  "rounded border border-[#b4821b] bg-[#3c0000] px-2 py-1 text-white placeholder:text-stone-400";
-const labelClass = "flex flex-col gap-1 text-xs uppercase tracking-wide text-stone-200";
+  "rounded-md border border-gold/70 bg-ink-deep px-2 py-1 text-white placeholder:text-amber-100/40";
+const labelClass = "flex flex-col gap-1 text-xs uppercase tracking-wide text-amber-100/70";
 
 export default function FilterBar() {
   const router = useRouter();
@@ -72,7 +72,7 @@ export default function FilterBar() {
         type="button"
         onClick={() => rankByStat(slug)}
         className={`flex w-full items-center justify-between rounded px-2 py-1 text-left text-sm ${
-          isSort ? "bg-[#7a2323] font-semibold text-[#f0c060]" : "hover:bg-[#7a2323]/50"
+          isSort ? "bg-rust font-semibold text-gold-light" : "hover:bg-rust/50"
         }`}
       >
         <span>
@@ -85,7 +85,7 @@ export default function FilterBar() {
   }
 
   return (
-    <div className="sticky top-0 z-20 mb-4 flex flex-wrap items-end gap-4 rounded-lg border border-[#b4821b] bg-[#3c0000] p-3">
+    <div className="card-header glow-gold sticky top-0 z-20 mb-4 flex flex-wrap items-end gap-4 rounded-xl border border-gold/60 p-3">
       <label className={labelClass}>
         Name
         <input
@@ -128,8 +128,8 @@ export default function FilterBar() {
             onClick={() => commit({ ...state, school: "" }, true)}
             className={`rounded border px-2 py-1 text-xs ${
               state.school === ""
-                ? "border-[#b4821b] bg-[#7a2323] text-white"
-                : "border-transparent text-stone-300 hover:bg-[#3c0000]"
+                ? "border-gold bg-rust text-white"
+                : "border-transparent text-stone-300 hover:bg-ink"
             }`}
           >
             All
@@ -143,7 +143,7 @@ export default function FilterBar() {
               onClick={() => commit({ ...state, school: state.school === s ? "" : s }, true)}
               className={`rounded border p-0.5 ${
                 state.school === s
-                  ? "border-[#b4821b] bg-[#7a2323] ring-1 ring-[#b4821b]"
+                  ? "border-gold bg-rust ring-1 ring-gold"
                   : "border-transparent opacity-70 hover:opacity-100"
               }`}
             >
@@ -158,21 +158,21 @@ export default function FilterBar() {
         <button
           type="button"
           onClick={() => setStatsOpen((o) => !o)}
-          className={`${inputClass} flex items-center gap-2 ${sortStat ? "ring-1 ring-[#b4821b]" : ""}`}
+          className={`${inputClass} flex items-center gap-2 ${sortStat ? "ring-1 ring-gold" : ""}`}
         >
           {sortStat ? `Ranked: ${prettyStat(sortStat)}` : "Rank by stat"}
           <span aria-hidden>▾</span>
         </button>
 
         {statsOpen && (
-          <div className="absolute left-0 top-full z-20 mt-2 w-80 rounded-lg border border-[#b4821b] bg-[#3c0000] p-3 shadow-xl">
+          <div className="absolute left-0 top-full z-20 mt-2 w-80 rounded-lg border border-gold bg-ink p-3 shadow-xl">
             <div className="mb-2 flex items-center justify-between">
               <p className="text-xs normal-case text-stone-300">Click a stat to rank by highest.</p>
               {sortStat && (
                 <button
                   type="button"
                   onClick={() => commit({ ...state, sort: "name" }, true)}
-                  className="rounded border border-[#b4821b] px-2 py-0.5 text-xs hover:bg-[#7a2323]"
+                  className="rounded border border-gold px-2 py-0.5 text-xs hover:bg-rust"
                 >
                   Clear
                 </button>
@@ -227,7 +227,7 @@ export default function FilterBar() {
       <button
         type="button"
         onClick={clearAll}
-        className="rounded border border-[#b4821b] px-2 py-1 text-xs text-stone-200 hover:bg-[#3c0000]"
+        className="rounded border border-gold px-2 py-1 text-xs text-stone-200 hover:bg-ink"
       >
         Clear
       </button>

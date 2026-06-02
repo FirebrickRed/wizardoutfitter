@@ -6,8 +6,8 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { schoolIcon } from "@/lib/gear/types";
 import { SCHOOLS } from "@/lib/gear/filter-params";
 
-const inputClass = "rounded border border-[#b4821b] bg-white px-2 py-1 text-sm text-[#3C0000]";
-const labelClass = "flex flex-col gap-1 text-xs uppercase tracking-wide text-[#3C0000]";
+const inputClass = "rounded border border-gold bg-white px-2 py-1 text-sm text-ink";
+const labelClass = "flex flex-col gap-1 text-xs uppercase tracking-wide text-ink";
 
 type State = { q: string; school: string; lvlMin: string; lvlMax: string };
 
@@ -39,7 +39,7 @@ export default function LoadoutFilters() {
   }
 
   return (
-    <div className="mb-4 flex flex-wrap items-end gap-4 rounded-lg border border-[#b4821b] bg-[#C4AC89] p-3">
+    <div className="mb-4 flex flex-wrap items-end gap-4 rounded-lg border border-gold bg-parchment p-3">
       <label className={labelClass}>
         Search
         <input

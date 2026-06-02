@@ -9,7 +9,7 @@ import { BONUS_CATALOG } from "@/lib/gear/bonus-catalog";
 import { parseTooltipText } from "@/lib/gear/parse-tooltip";
 
 const SLOTS = Object.keys(SLOT_TO_COLLECTION);
-const fieldClass = "rounded border border-[#b4821b] bg-white px-2 py-1 text-sm text-[#3C0000]";
+const fieldClass = "rounded border border-gold bg-white px-2 py-1 text-sm text-ink";
 
 type ExistingGear = { id: number; name: string; level: number; bonuses: Record<string, string> | null } | null;
 
@@ -152,7 +152,7 @@ export default function ReviewItem({
   }
 
   return (
-    <article className="grid gap-4 rounded-lg border-2 border-[#b4821b] bg-[#C4AC89] p-4 text-[#3C0000] md:grid-cols-2">
+    <article className="grid gap-4 rounded-lg border-2 border-gold bg-parchment p-4 text-ink md:grid-cols-2">
       {/* Canonical bonus-name suggestions (freeform still allowed for cards/rare). */}
       <datalist id="bonus-catalog">
         {BONUS_CATALOG.map((b) => (
@@ -167,7 +167,7 @@ export default function ReviewItem({
             type="button"
             onClick={parseScreenshot}
             disabled={parsing || !submission.imageUrl}
-            className="rounded border border-[#b4821b] bg-white px-3 py-1 text-sm font-semibold hover:bg-[#b4821b] hover:text-black disabled:opacity-60"
+            className="rounded border border-gold bg-white px-3 py-1 text-sm font-semibold hover:bg-gold hover:text-black disabled:opacity-60"
           >
             {parsing ? "Reading screenshot…" : "Parse screenshot (OCR)"}
           </button>
@@ -281,7 +281,7 @@ export default function ReviewItem({
                 type="button"
                 onClick={() => setBonusRows((rows) => rows.filter((_, idx) => idx !== i))}
                 aria-label="Remove bonus"
-                className="px-2 text-stone-600 hover:text-[#3C0000]"
+                className="px-2 text-stone-600 hover:text-ink"
               >
                 ×
               </button>
@@ -290,7 +290,7 @@ export default function ReviewItem({
           <button
             type="button"
             onClick={() => setBonusRows((rows) => [...rows, { key: "", value: "" }])}
-            className="self-start rounded border border-[#b4821b] px-2 py-1 text-xs hover:bg-white"
+            className="self-start rounded border border-gold px-2 py-1 text-xs hover:bg-white"
           >
             + Add bonus
           </button>
@@ -351,7 +351,7 @@ export default function ReviewItem({
             type="button"
             onClick={approve}
             disabled={busy}
-            className="rounded bg-[#3C0000] px-4 py-2 font-semibold text-white hover:brightness-125 disabled:opacity-60"
+            className="rounded bg-ink px-4 py-2 font-semibold text-white hover:brightness-125 disabled:opacity-60"
           >
             Approve → add to database
           </button>
@@ -359,7 +359,7 @@ export default function ReviewItem({
             type="button"
             onClick={reject}
             disabled={busy}
-            className="rounded border border-[#b4821b] px-4 py-2 hover:bg-white disabled:opacity-60"
+            className="rounded border border-gold px-4 py-2 hover:bg-white disabled:opacity-60"
           >
             Reject
           </button>

@@ -8,25 +8,27 @@ export default async function LoadoutReviewPage({ searchParams }: PageProps) {
   if (!(await isAdmin())) {
     const { error } = await searchParams;
     return (
-      <div className="max-w-sm px-4 py-10">
-        <h1 className="mb-3 text-2xl text-[#3C0000]">Review loadouts</h1>
-        <form action="/api/admin/login" method="post" className="flex flex-col gap-3">
-          <input type="hidden" name="next" value="/account/loadout-review" />
-          <input
-            type="password"
-            name="password"
-            placeholder="Admin password"
-            autoFocus
-            className="rounded border border-[#b4821b] bg-white px-3 py-2 text-[#3C0000]"
-          />
-          <button
-            type="submit"
-            className="rounded-lg border-2 border-[#b4821b] bg-[#3C0000] px-4 py-2 text-white hover:bg-[#7a2323]"
-          >
-            Sign in
-          </button>
-          {error && <p className="text-red-800">Incorrect password.</p>}
-        </form>
+      <div className="px-4 py-10">
+        <div className="max-w-sm rounded-xl border border-gold/60 bg-parchment p-6 shadow-md">
+          <h1 className="font-display mb-3 text-3xl text-ink">Review loadouts</h1>
+          <form action="/api/admin/login" method="post" className="flex flex-col gap-3">
+            <input type="hidden" name="next" value="/account/loadout-review" />
+            <input
+              type="password"
+              name="password"
+              placeholder="Admin password"
+              autoFocus
+              className="rounded-md border border-gold/70 bg-white px-3 py-2 text-ink"
+            />
+            <button
+              type="submit"
+              className="rounded-md border border-gold/60 bg-rust px-4 py-2 font-display tracking-wide text-white transition-colors hover:bg-ink active:bg-ink"
+            >
+              Sign in
+            </button>
+            {error && <p className="text-red-800">Incorrect password.</p>}
+          </form>
+        </div>
       </div>
     );
   }
@@ -41,11 +43,11 @@ export default async function LoadoutReviewPage({ searchParams }: PageProps) {
   return (
     <div className="px-4 py-6">
       <div className="mb-4 flex items-center justify-between gap-3">
-        <h1 className="text-2xl text-[#3C0000]">
-          Review loadouts <span className="text-stone-600">({loadouts.length} pending)</span>
+        <h1 className="font-display text-3xl text-ink">
+          Review loadouts <span className="text-base text-bark-dark">({loadouts.length} pending)</span>
         </h1>
         <form action="/api/admin/logout" method="post">
-          <button type="submit" className="rounded border border-[#b4821b] px-3 py-1 text-sm text-[#3C0000] hover:bg-[#C4AC89]">
+          <button type="submit" className="rounded-md border border-gold bg-parchment px-3 py-1 text-sm text-ink transition-colors hover:bg-sand">
             Sign out
           </button>
         </form>

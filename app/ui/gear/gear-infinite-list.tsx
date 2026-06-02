@@ -66,19 +66,19 @@ export default function GearInfiniteList({
   }, [loadMore]);
 
   if (initial.total === 0) {
-    return <p className="py-12 text-center text-[#3C0000]">No gear matches these filters.</p>;
+    return <p className="py-12 text-center text-ink">No gear matches these filters.</p>;
   }
 
   return (
     <div>
-      <div className="mb-3 flex items-center justify-between gap-2 text-sm text-[#3C0000]">
+      <div className="mb-3 flex items-center justify-between gap-2 text-sm text-ink">
         <span>{initial.total} items</span>
         <button
           type="button"
           onClick={toggleCompare}
           title="Show how each item's bonuses compare to what your active wizard has equipped"
-          className={`rounded border border-[#b4821b] px-2 py-1 text-xs ${
-            compareMode ? "bg-[#b4821b] text-black" : "bg-[#3c0000] text-white hover:bg-[#7a2323]"
+          className={`rounded border border-gold px-2 py-1 text-xs ${
+            compareMode ? "bg-gold text-black" : "bg-ink text-white hover:bg-rust"
           }`}
         >
           {compareMode ? "Comparing to equipped ✓" : "Compare to equipped"}
@@ -92,7 +92,7 @@ export default function GearInfiniteList({
 
       <div ref={sentinel} className="h-10" />
 
-      {loading && <p className="py-4 text-center text-[#3C0000]">Loading…</p>}
+      {loading && <p className="py-4 text-center text-ink">Loading…</p>}
       {error && (
         <p className="py-4 text-center text-red-800">
           {error}{" "}
@@ -102,7 +102,7 @@ export default function GearInfiniteList({
         </p>
       )}
       {done && !loading && (
-        <p className="py-4 text-center text-[#5a3e1f]">— end of results —</p>
+        <p className="py-4 text-center text-bark-dark">— end of results —</p>
       )}
     </div>
   );

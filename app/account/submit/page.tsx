@@ -63,37 +63,39 @@ export default function SubmitGearPage() {
   if (status === "done") {
     return (
       <div className="px-4 py-6">
-        <h1 className="mb-3 text-2xl text-[#3C0000]">Thanks!</h1>
-        <p className="mb-4 text-stone-700">
-          Your submission is pending review. An admin will check it before it&apos;s added.
-        </p>
-        <button
-          type="button"
-          onClick={() => setStatus("idle")}
-          className="rounded border-2 border-[#b4821b] bg-[#3C0000] px-4 py-2 text-white hover:bg-[#7a2323]"
-        >
-          Submit another
-        </button>
+        <div className="max-w-md rounded-xl border border-gold/60 bg-parchment p-6 shadow-md">
+          <h1 className="font-display mb-3 text-3xl text-ink">Thanks!</h1>
+          <p className="mb-4 text-bark-dark">
+            Your submission is pending review. An admin will check it before it&apos;s added.
+          </p>
+          <button
+            type="button"
+            onClick={() => setStatus("idle")}
+            className="rounded-md border border-gold/60 bg-rust px-4 py-2 font-display tracking-wide text-white transition-colors hover:bg-ink active:bg-ink"
+          >
+            Submit another
+          </button>
+        </div>
       </div>
     );
   }
 
-  const fieldClass = "rounded border border-[#b4821b] bg-white px-3 py-2 text-[#3C0000]";
+  const fieldClass = "rounded-md border border-gold/70 bg-white px-3 py-2 text-ink";
 
   return (
     <div className="px-4 py-6">
-      <h1 className="mb-2 text-2xl text-[#3C0000]">Submit gear</h1>
-      <p className="mb-4 text-stone-700">
+      <h1 className="font-display mb-2 text-3xl text-ink">Submit gear</h1>
+      <p className="mb-4 max-w-prose text-bark-dark">
         Upload (or paste) a screenshot of an item&apos;s in-game tooltip. An admin reviews every
         submission before it&apos;s added to the database.
       </p>
 
-      <div className="flex flex-col gap-6 md:flex-row md:items-start">
+      <div className="flex max-w-3xl flex-col gap-6 rounded-xl border border-gold/60 bg-parchment p-5 shadow-md md:flex-row md:items-start">
         <form onSubmit={onSubmit} className="flex flex-1 flex-col gap-4 md:max-w-lg">
         {/* Honeypot — hidden from people, often filled by bots. */}
         <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
 
-        <label className="flex flex-col gap-1 text-sm text-[#3C0000]">
+        <label className="flex flex-col gap-1 text-sm text-ink">
           Item screenshot — choose a file, or press Ctrl/Cmd+V to paste
           <input
             type="file"
@@ -107,11 +109,11 @@ export default function SubmitGearPage() {
           <div>
             <p className="mb-1 text-xs text-stone-600">Selected image:</p>
             {/* eslint-disable-next-line @next/next/no-img-element -- local blob preview */}
-            <img src={previewUrl} alt="Selected screenshot" className="max-h-72 w-auto rounded border-2 border-[#b4821b]" />
+            <img src={previewUrl} alt="Selected screenshot" className="max-h-72 w-auto rounded border-2 border-gold" />
           </div>
         )}
 
-        <label className="flex flex-col gap-1 text-sm text-[#3C0000]">
+        <label className="flex flex-col gap-1 text-sm text-ink">
           Item type (optional — the screenshot doesn&apos;t show the slot)
           <select name="type" defaultValue="" className={fieldClass}>
             <option value="">Not sure</option>
@@ -123,7 +125,7 @@ export default function SubmitGearPage() {
           </select>
         </label>
 
-        <label className="flex flex-col gap-1 text-sm text-[#3C0000]">
+        <label className="flex flex-col gap-1 text-sm text-ink">
           Note (optional)
           <textarea
             name="note"
@@ -137,7 +139,7 @@ export default function SubmitGearPage() {
           <button
             type="submit"
             disabled={status === "sending"}
-            className="rounded-lg border-2 border-[#b4821b] bg-[#3C0000] px-5 py-2 text-white hover:bg-[#7a2323] disabled:opacity-60"
+            className="rounded-lg border border-gold/60 bg-rust px-5 py-2 font-display tracking-wide text-white transition-colors hover:bg-ink active:bg-ink disabled:opacity-60"
           >
             {status === "sending" ? "Submitting…" : "Submit"}
           </button>
@@ -149,7 +151,7 @@ export default function SubmitGearPage() {
           <Image
             src={exampleImg}
             alt="Example: an item's in-game tooltip"
-            className="h-auto w-56 rounded border-2 border-[#b4821b]"
+            className="h-auto w-56 rounded border-2 border-gold"
             placeholder="blur"
           />
           <figcaption className="mt-1 text-xs text-stone-600">

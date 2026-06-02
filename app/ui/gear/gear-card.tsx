@@ -13,14 +13,27 @@ import { parseBonusValue } from "@/lib/wizards/stats";
 /**
  * A single gear item rendered as a card.
  *
- * Header: name + level, with the school symbol. Body shows one "face" at a
- * time; the footer arrows cycle through faces (bonuses, then sale/obtain
- * details). Interactivity is why this is a Client Component — the data fetching
- * stays on the server.
+ * Header: name + level, with the school symbol in a gold-ringed badge. Body
+ * shows one "face" at a time; the footer arrows cycle through faces (bonuses,
+ * then sale/obtain details). Interactivity is why this is a Client Component —
+ * the data fetching stays on the server.
  */
 
 function yesNo(value: boolean | undefined): string {
   return value ? "Yes" : "No";
+}
+
+// School crest with a gold ring hugging the icon itself — the card's anchor.
+function SchoolBadge({ school }: { school: string }) {
+  return (
+    <Image
+      src={schoolIcon(school)}
+      alt={`${school} school`}
+      width={36}
+      height={36}
+      className="h-9 w-9 shrink-0 rounded-full bg-ink-deep ring-2 ring-gold/80"
+    />
+  );
 }
 
 function BonusesFace({ item, compareTo }: { item: GearItem; compareTo?: GearItem | null }) {
@@ -29,13 +42,13 @@ function BonusesFace({ item, compareTo }: { item: GearItem; compareTo?: GearItem
   // Not comparing: just list this item's bonuses.
   if (!compareTo) {
     const entries = Object.entries(own);
-    if (entries.length === 0) return <p className="text-sm text-stone-300">No bonuses.</p>;
+    if (entries.length === 0) return <p className="text-sm text-amber-100/60">No bonuses.</p>;
     return (
-      <dl className="space-y-1 text-sm">
+      <dl className="space-y-1.5 text-sm">
         {entries.map(([name, value]) => (
-          <div key={name} className="flex justify-between gap-2">
-            <dt className="text-stone-300">{name}</dt>
-            <dd className="font-semibold text-white">{value}</dd>
+          <div key={name} className="flex items-baseline justify-between gap-3">
+            <dt className="min-w-0 truncate text-amber-100/70">{name}</dt>
+            <dd className="shrink-0 font-bold tabular-nums text-gold-light">{value}</dd>
           </div>
         ))}
       </dl>
@@ -46,10 +59,10 @@ function BonusesFace({ item, compareTo }: { item: GearItem; compareTo?: GearItem
   // (shown as losses). A missing value on either side counts as 0.
   const theirs = compareTo.Bonuses ?? {};
   const names = [...Object.keys(own), ...Object.keys(theirs).filter((n) => !(n in own))];
-  if (names.length === 0) return <p className="text-sm text-stone-300">No bonuses.</p>;
+  if (names.length === 0) return <p className="text-sm text-amber-100/60">No bonuses.</p>;
 
   return (
-    <dl className="space-y-1 text-sm">
+    <dl className="space-y-1.5 text-sm">
       {names.map((name) => {
         const mineRaw = own[name];
         const mine = parseBonusValue(mineRaw);
@@ -57,13 +70,13 @@ function BonusesFace({ item, compareTo }: { item: GearItem; compareTo?: GearItem
         const percent = mine?.percent ?? theirsParsed?.percent ?? false;
         const diff = (mine?.value ?? 0) - (theirsParsed?.value ?? 0);
         return (
-          <div key={name} className="flex justify-between gap-2">
-            <dt className="text-stone-300">{name}</dt>
-            <dd className="flex items-center gap-1 font-semibold text-white">
-              <span className={mineRaw ? "" : "text-stone-500"}>{mineRaw ?? "—"}</span>
+          <div key={name} className="flex items-baseline justify-between gap-3">
+            <dt className="min-w-0 truncate text-amber-100/70">{name}</dt>
+            <dd className="flex shrink-0 items-baseline gap-1 font-bold tabular-nums">
+              <span className={mineRaw ? "text-gold-light" : "text-amber-100/40"}>{mineRaw ?? "—"}</span>
               {diff !== 0 && (
                 <span className={diff > 0 ? "text-green-300" : "text-red-300"}>
-                  {diff > 0 ? "↑ +" : "↓ −"}
+                  {diff > 0 ? "↑+" : "↓−"}
                   {Math.abs(diff)}
                   {percent ? "%" : ""}
                 </span>
@@ -78,35 +91,32 @@ function BonusesFace({ item, compareTo }: { item: GearItem; compareTo?: GearItem
 
 function DetailsFace({ item }: { item: GearItem }) {
   const { SellingPrice, IsAuctionable, IsTradeable, ObtainedBy } = item;
+  const row = "flex items-baseline justify-between gap-3";
+  const label = "text-amber-100/70";
+  const value = "shrink-0 font-semibold text-amber-50";
   return (
-    <div className="space-y-2 text-sm">
-      <div className="flex justify-between gap-2">
-        <span className="text-stone-300">Sells for</span>
-        <span className="font-semibold text-white">
-          {SellingPrice?.HighestSell ?? SellingPrice?.LowestSell ?? "—"}
-        </span>
+    <div className="space-y-1.5 text-sm">
+      <div className={row}>
+        <span className={label}>Sells for</span>
+        <span className={value}>{SellingPrice?.HighestSell ?? SellingPrice?.LowestSell ?? "—"}</span>
       </div>
-      <div className="flex justify-between gap-2">
-        <span className="text-stone-300">Auctionable</span>
-        <span className="font-semibold text-white">{yesNo(IsAuctionable)}</span>
+      <div className={row}>
+        <span className={label}>Auctionable</span>
+        <span className={value}>{yesNo(IsAuctionable)}</span>
       </div>
-      <div className="flex justify-between gap-2">
-        <span className="text-stone-300">Tradeable</span>
-        <span className="font-semibold text-white">{yesNo(IsTradeable)}</span>
+      <div className={row}>
+        <span className={label}>Tradeable</span>
+        <span className={value}>{yesNo(IsTradeable)}</span>
       </div>
-      <div>
-        <span className="text-stone-300">Obtained by</span>
-        <ul className="mt-1 list-disc pl-5 text-white">
+      <div className="pt-1">
+        <span className={label}>Obtained by</span>
+        <ul className="mt-1 list-disc pl-5 text-amber-50 marker:text-gold">
           {ObtainedBy?.CrownShop && <li>Crown Shop: {ObtainedBy.CrownShop}</li>}
           {ObtainedBy?.QuestItem && <li>Quest: {ObtainedBy.QuestItem}</li>}
-          {ObtainedBy?.DroppedBy?.length ? (
-            <li>Dropped by: {ObtainedBy.DroppedBy.join(", ")}</li>
-          ) : null}
+          {ObtainedBy?.DroppedBy?.length ? <li>Dropped by: {ObtainedBy.DroppedBy.join(", ")}</li> : null}
           {!ObtainedBy ||
-          (!ObtainedBy.CrownShop &&
-            !ObtainedBy.QuestItem &&
-            !ObtainedBy.DroppedBy?.length) ? (
-            <li className="list-none text-stone-300">Unknown</li>
+          (!ObtainedBy.CrownShop && !ObtainedBy.QuestItem && !ObtainedBy.DroppedBy?.length) ? (
+            <li className="list-none text-amber-100/50">Unknown</li>
           ) : null}
         </ul>
       </div>
@@ -136,32 +146,32 @@ export default function GearCard({ item }: { item: GearItem }) {
 
   const face = faces[faceIndex];
 
+  const arrow =
+    "grid h-7 w-7 place-items-center rounded-full border border-gold/60 text-gold-light transition hover:bg-gold hover:text-ink";
+
   return (
-    <article className="flex min-h-64 flex-col overflow-hidden rounded-lg border-2 border-[#b4821b] bg-[#7a2323] text-white shadow-md">
-      <header className="flex items-center gap-3 border-b-2 border-[#b4821b] bg-[#3c0000] px-3 py-2">
-        <Image
-          src={schoolIcon(item.School)}
-          alt={`${item.School} school`}
-          width={32}
-          height={32}
-          className="h-8 w-8 shrink-0"
-        />
+    <article className="card-maroon glow-gold flex min-h-64 flex-col overflow-hidden rounded-2xl border border-gold/70 text-white">
+      <header className="card-header flex items-center gap-3 border-b border-gold/60 px-3 py-2.5">
+        <SchoolBadge school={item.School} />
         <div className="min-w-0 flex-1">
-          <h2 className="truncate text-base leading-tight" title={item.Name}>
+          <h2 className="font-display truncate text-[15px] leading-tight text-amber-50" title={item.Name}>
             {item.Name}
           </h2>
-          <p className="text-xs text-stone-100">Level {item.LevelRequirement}</p>
+          <p className="truncate text-xs capitalize text-amber-100/60">
+            {item.Type} · Level {item.LevelRequirement}
+            {item.School !== "Any" ? ` · ${item.School}` : ""}
+          </p>
         </div>
         {!activeWizard ? (
           <span
-            className="shrink-0 text-xs text-stone-400"
+            className="shrink-0 text-xs text-amber-100/40"
             title="Select a wizard in the drawer to equip"
           >
             —
           </span>
         ) : wrongSchool ? (
           <span
-            className="shrink-0 text-xs text-stone-300"
+            className="shrink-0 rounded-full bg-ink-deep/70 px-2 py-1 text-xs text-amber-100/60"
             title={`${activeWizard.school} can't equip ${item.School} gear`}
           >
             {item.School} only
@@ -170,8 +180,8 @@ export default function GearCard({ item }: { item: GearItem }) {
           <button
             type="button"
             onClick={() => (equippedHere ? unequip(item.Type) : equip(item))}
-            className={`shrink-0 rounded border border-[#b4821b] px-2 py-1 text-xs ${
-              equippedHere ? "bg-[#b4821b] text-black" : "hover:bg-[#7a2323]"
+            className={`shrink-0 rounded-full border border-gold px-3 py-1 text-xs font-semibold transition ${
+              equippedHere ? "bg-gold text-ink" : "text-amber-50 hover:bg-gold hover:text-ink"
             }`}
           >
             {equippedHere ? "Equipped ✓" : "Equip"}
@@ -179,26 +189,16 @@ export default function GearCard({ item }: { item: GearItem }) {
         )}
       </header>
 
-      <div className="flex-1 overflow-y-auto px-3 py-2">{face.render()}</div>
+      <div className="flex-1 overflow-y-auto px-4 py-3">{face.render()}</div>
 
-      <footer className="flex items-center justify-between border-t border-[#b4821b] bg-[#7a2323] px-3 py-2">
-        <button
-          type="button"
-          onClick={() => cycle(-1)}
-          aria-label="Previous info"
-          className="rounded px-2 py-1 hover:bg-[#3c0000]"
-        >
+      <footer className="flex items-center justify-between border-t border-gold/40 bg-ink-deep/40 px-3 py-2">
+        <button type="button" onClick={() => cycle(-1)} aria-label="Previous info" className={arrow}>
           ←
         </button>
-        <span className="text-xs uppercase tracking-wide text-stone-200">
+        <span className="text-[11px] font-semibold uppercase tracking-widest text-amber-100/70">
           {face.label} ({faceIndex + 1}/{faces.length})
         </span>
-        <button
-          type="button"
-          onClick={() => cycle(1)}
-          aria-label="Next info"
-          className="rounded px-2 py-1 hover:bg-[#3c0000]"
-        >
+        <button type="button" onClick={() => cycle(1)} aria-label="Next info" className={arrow}>
           →
         </button>
       </footer>

@@ -72,14 +72,14 @@ function WizardForm({
         if (!form.name.trim()) return;
         onSubmit(form);
       }}
-      className="rounded border border-black bg-[#C4AC89] p-2 text-[#3C0000]"
+      className="rounded border border-black bg-parchment p-2 text-ink"
     >
       <input
         autoFocus
         value={form.name}
         onChange={(e) => setForm({ ...form, name: e.target.value })}
         placeholder="Wizard name"
-        className="w-full rounded border border-black bg-white px-2 py-1 text-sm text-[#3C0000]"
+        className="w-full rounded border border-black bg-white px-2 py-1 text-sm text-ink"
       />
 
       <p className="mt-2 text-xs font-semibold uppercase tracking-wide">School</p>
@@ -108,7 +108,7 @@ function WizardForm({
           max={170}
           value={form.level}
           onChange={(e) => setForm({ ...form, level: e.target.value })}
-          className="ml-2 w-16 rounded border border-black bg-white px-2 py-1 text-sm text-[#3C0000]"
+          className="ml-2 w-16 rounded border border-black bg-white px-2 py-1 text-sm text-ink"
         />
       </label>
 
@@ -143,14 +143,14 @@ function WizardForm({
       <div className="mt-3 flex gap-2">
         <button
           type="submit"
-          className="flex-1 rounded bg-[#896646] px-2 py-1 text-sm font-semibold text-white hover:brightness-110"
+          className="flex-1 rounded-md border border-gold/60 bg-rust px-2 py-1.5 font-display text-sm tracking-wide text-white transition-colors hover:bg-ink active:bg-ink"
         >
           {submitLabel}
         </button>
         <button
           type="button"
           onClick={onCancel}
-          className="rounded border border-black px-2 py-1 text-sm hover:bg-white"
+          className="rounded-md border border-black px-2 py-1 text-sm hover:bg-white"
         >
           Cancel
         </button>
@@ -204,7 +204,7 @@ export default function WizardDrawer() {
 
   return (
     <aside
-      className={`flex shrink-0 flex-col border-r-2 border-black bg-[#896646] text-[#3C0000] transition-[width] duration-200 ${
+      className={`flex shrink-0 flex-col border-r-2 border-black bg-bark text-ink transition-[width] duration-200 ${
         open ? "w-64" : "w-16"
       }`}
     >
@@ -215,7 +215,7 @@ export default function WizardDrawer() {
           type="button"
           onClick={() => setOpen((o) => !o)}
           aria-label={open ? "Collapse wizards" : "Expand wizards"}
-          className="rounded px-2 py-1 hover:bg-[#3C0000] hover:text-white"
+          className="rounded px-2 py-1 hover:bg-ink hover:text-white"
         >
           {open ? "«" : "»"}
         </button>
@@ -235,8 +235,8 @@ export default function WizardDrawer() {
               return (
                 <div
                   key={w.id}
-                  className={`rounded border ${
-                    active ? "border-black bg-[#C4AC89]" : "border-transparent bg-[#a78968]"
+                  className={`rounded-md border ${
+                    active ? "border-black bg-parchment" : "border-black/30 bg-sand"
                   }`}
                 >
                   <div className="flex items-center gap-2 p-2">
@@ -253,7 +253,7 @@ export default function WizardDrawer() {
                         className={`shrink-0 ${active ? "h-9 w-9" : "h-7 w-7"}`}
                       />
                       <span className="min-w-0">
-                        <span className="block truncate text-sm font-semibold" title={w.name}>
+                        <span className="font-display block truncate text-sm leading-tight" title={w.name}>
                           {w.name}
                         </span>
                         <span className="block text-xs text-stone-700">
@@ -284,7 +284,7 @@ export default function WizardDrawer() {
                                 type="button"
                                 onClick={() => unequip(slot)}
                                 aria-label={`Unequip ${slot}`}
-                                className="shrink-0 text-stone-500 hover:text-[#3C0000]"
+                                className="shrink-0 text-stone-500 hover:text-ink"
                               >
                                 ×
                               </button>
@@ -347,7 +347,7 @@ export default function WizardDrawer() {
                                 <button
                                   type="button"
                                   onClick={() => loadBuild(b.id)}
-                                  className="font-semibold text-[#3C0000] hover:underline"
+                                  className="font-semibold text-ink hover:underline"
                                 >
                                   Load
                                 </button>
@@ -355,7 +355,7 @@ export default function WizardDrawer() {
                                   type="button"
                                   onClick={() => deleteBuild(b.id)}
                                   aria-label={`Delete build ${b.name}`}
-                                  className="text-stone-500 hover:text-[#3C0000]"
+                                  className="text-stone-500 hover:text-ink"
                                 >
                                   ×
                                 </button>
@@ -380,11 +380,11 @@ export default function WizardDrawer() {
                             value={buildName}
                             onChange={(e) => setBuildName(e.target.value)}
                             placeholder="Build name"
-                            className="min-w-0 flex-1 rounded border border-black bg-white px-2 py-1 text-[#3C0000]"
+                            className="min-w-0 flex-1 rounded border border-black bg-white px-2 py-1 text-ink"
                           />
                           <button
                             type="submit"
-                            className="rounded bg-[#896646] px-2 py-1 font-semibold text-white"
+                            className="rounded-md border border-gold/60 bg-rust px-2 py-1 font-display tracking-wide text-white transition-colors hover:bg-ink active:bg-ink"
                           >
                             Save
                           </button>
@@ -403,7 +403,7 @@ export default function WizardDrawer() {
                         <button
                           type="button"
                           onClick={() => setSavingBuild(true)}
-                          className="rounded border border-black bg-[#C4AC89] px-2 py-1 text-[#3C0000] hover:bg-[#896646] hover:text-white"
+                          className="rounded-md bg-rust px-2 py-1 font-semibold text-white transition-colors hover:bg-ink active:bg-ink"
                         >
                           Save current as build
                         </button>
@@ -456,7 +456,7 @@ export default function WizardDrawer() {
             onClick={startCreate}
             aria-label="Create wizard"
             title="Create wizard"
-            className="mx-auto flex h-9 w-9 items-center justify-center rounded-full border-2 border-black bg-[#C4AC89] text-xl leading-none text-[#3C0000] hover:bg-[#896646] hover:text-white"
+            className="mx-auto flex h-9 w-9 items-center justify-center rounded-full border border-gold/60 bg-rust text-xl leading-none text-white transition-colors hover:bg-ink active:bg-ink"
           >
             +
           </button>
@@ -475,7 +475,7 @@ export default function WizardDrawer() {
           <button
             type="button"
             onClick={startCreate}
-            className="w-full rounded border-2 border-black bg-[#C4AC89] px-2 py-2 text-sm font-semibold text-[#3C0000] hover:bg-[#896646] hover:text-white"
+            className="w-full rounded-md border border-gold/60 bg-rust px-2 py-2 font-display text-sm tracking-wide text-white transition-colors hover:bg-ink active:bg-ink"
           >
             + Create wizard
           </button>
