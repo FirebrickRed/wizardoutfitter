@@ -27,25 +27,40 @@ export async function POST(request: Request) {
 
   const supabase = getSupabaseAdmin();
 
-  const { data: gearRow, error: gearErr } = await supabase
-    .from("gear")
-    .upsert(
-      {
-        name: name.trim(),
-        type,
-        school: school || "Any",
-        level: Number(level) || 0,
-        bonuses: bonuses ?? {},
-        source: "submission",
-        updated_at: new Date().toISOString(),
-      },
-      { onConflict: "type,name" },
-    )
-    .select("id")
-    .single();
-  if (gearErr) return Response.json({ error: gearErr.message }, { status: 500 });
+  const fields = {
+    type,
+    school: school || "Any",
+    level: Number(level) || 0,
+    bonuses: bonuses ?? {},
+    source: "submission",
+    updated_at: new Date().toISOString(),
+  };
 
-  const gearId = gearRow.id;
+  // Case-insensitive match so a re-submission with different casing updates the
+  // existing item instead of creating a duplicate. On update we keep the existing
+  // (canonical) name; only a brand-new item uses the submitted name.
+  const { data: matches } = await supabase
+    .from("gear")
+    .select("id")
+    .eq("type", type)
+    .ilike("name", name.trim())
+    .limit(1);
+  const existing = matches?.[0];
+
+  let gearId: number;
+  if (existing) {
+    const { error } = await supabase.from("gear").update(fields).eq("id", existing.id);
+    if (error) return Response.json({ error: error.message }, { status: 500 });
+    gearId = existing.id;
+  } else {
+    const { data, error } = await supabase
+      .from("gear")
+      .insert({ ...fields, name: name.trim() })
+      .select("id")
+      .single();
+    if (error) return Response.json({ error: error.message }, { status: 500 });
+    gearId = data.id;
+  }
 
   // Rebuild stat rows from the bonuses map.
   await supabase.from("gear_stat").delete().eq("gear_id", gearId);

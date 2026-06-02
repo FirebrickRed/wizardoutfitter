@@ -11,12 +11,13 @@ export async function GET(request: Request) {
   const name = url.searchParams.get("name");
   if (!type || !name) return Response.json(null);
 
+  // Case-insensitive match so "DRAGOON'S…" finds "Dragoon's…" (avoids dupes).
   const { data } = await getSupabaseAdmin()
     .from("gear")
     .select("id, name, type, school, level, bonuses")
     .eq("type", type)
-    .eq("name", name)
-    .maybeSingle();
+    .ilike("name", name)
+    .limit(1);
 
-  return Response.json(data);
+  return Response.json(data?.[0] ?? null);
 }

@@ -11,7 +11,7 @@ import { parseTooltipText } from "@/lib/gear/parse-tooltip";
 const SLOTS = Object.keys(SLOT_TO_COLLECTION);
 const fieldClass = "rounded border border-[#b4821b] bg-white px-2 py-1 text-sm text-[#3C0000]";
 
-type ExistingGear = { id: number; level: number; bonuses: Record<string, string> | null } | null;
+type ExistingGear = { id: number; name: string; level: number; bonuses: Record<string, string> | null } | null;
 
 export default function ReviewItem({
   submission,
@@ -179,13 +179,24 @@ export default function ReviewItem({
           </label>
         </div>
 
-        {checked && (
-          <p className={existing ? "text-xs text-amber-800" : "text-xs text-green-800"}>
-            {existing
-              ? `⚠ Updates existing item #${existing.id} (Lvl ${existing.level}) — approving overwrites its bonuses.`
-              : "✓ New item."}
-          </p>
-        )}
+        {checked &&
+          (existing ? (
+            <p className="text-xs text-amber-800">
+              ⚠ Updates existing #{existing.id}: <span className="font-semibold">{existing.name}</span>{" "}
+              (Lvl {existing.level}) — approving overwrites its bonuses.
+              {name !== existing.name && (
+                <button
+                  type="button"
+                  onClick={() => setName(existing.name)}
+                  className="ml-1 underline"
+                >
+                  use this name
+                </button>
+              )}
+            </p>
+          ) : (
+            <p className="text-xs text-green-800">✓ New item.</p>
+          ))}
 
         <p className="mt-1 text-xs font-semibold uppercase">Bonuses</p>
         <div className="flex flex-col gap-1">
