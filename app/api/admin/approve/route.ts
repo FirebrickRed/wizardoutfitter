@@ -1,6 +1,7 @@
 import { isAdmin } from "@/lib/admin-auth";
 import { getSupabaseAdmin, SUBMISSIONS_BUCKET } from "@/lib/supabase/admin";
 import { parseBonusValue, statSlug } from "@/lib/wizards/stats";
+import { displayName } from "@/lib/gear/types";
 
 /**
  * Approve a submission: upsert the gear row (by type+name, so it inserts a new
@@ -47,16 +48,26 @@ export async function POST(request: Request) {
     updated_at: new Date().toISOString(),
   };
 
-  // Case-insensitive match so a re-submission with different casing updates the
-  // existing item instead of creating a duplicate. On update we keep the existing
-  // (canonical) name; only a brand-new item uses the submitted name.
-  const { data: matches } = await supabase
+  // Find the row to update so we don't create duplicates. Tiered gear bakes the
+  // level into the name, so match on base name (suffix stripped) + level; fall
+  // back to a literal case-insensitive name match. On update we keep the
+  // existing (canonical) name; only a brand-new item uses the submitted name.
+  const trimmed = name.trim();
+  const base = displayName(trimmed);
+  const baseLc = base.toLowerCase();
+  const lvl = Number(level) || 0;
+  const key = base.split(/\s+/).slice(0, 2).join(" ").replace(/[%_]/g, "");
+  const { data: cands } = await supabase
     .from("gear")
-    .select("id")
+    .select("id, name, level")
     .eq("type", type)
-    .ilike("name", name.trim())
-    .limit(1);
-  const existing = matches?.[0];
+    .ilike("name", `%${key}%`)
+    .limit(50);
+  const rows = cands ?? [];
+  const existing =
+    rows.find((r) => displayName(r.name).toLowerCase() === baseLc && (r.level ?? 0) === lvl) ??
+    rows.find((r) => r.name.toLowerCase() === trimmed.toLowerCase()) ??
+    null;
 
   let gearId: number;
   if (existing) {

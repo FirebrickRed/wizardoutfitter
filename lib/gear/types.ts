@@ -25,6 +25,16 @@ export function schoolIcon(school: School | string): string {
   return `/symbols/${known.includes(key) ? key : "any"}.png`;
 }
 
+/**
+ * Tiered W101 gear bakes its level into the name — "Spooky Carnival Hat
+ * (Level 130+)", "Frostbite Boots (Any Level)". The level already lives in its
+ * own field, so strip the suffix for display and for matching. Returns the bare
+ * base name: "Spooky Carnival Hat".
+ */
+export function displayName(name: string): string {
+  return name.replace(/\s*\((?:any level|level\s*\d+\s*\+?)\)\s*$/i, "").trim();
+}
+
 /** Where an item can be obtained. All fields optional — items vary widely. */
 export type ObtainedBy = {
   CrownShop?: string;

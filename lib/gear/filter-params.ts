@@ -47,7 +47,7 @@ export const FOCUS_STATS = [
 /** Stats that are always global (school-independent). Slugs match the real data. */
 export const GLOBAL_STATS = [
   { slug: "health", label: "Max Health", suffix: "" },
-  { slug: "power_pip", label: "Power Pip", suffix: "%" },
+  { slug: "power_pip_chance", label: "Power Pip Chance", suffix: "%" },
   { slug: "shadow_pip", label: "Shadow Pip", suffix: "%" },
   { slug: "outgoing_life_healing", label: "Outgoing Healing", suffix: "%" },
   { slug: "incoming_life_healing", label: "Incoming Healing", suffix: "%" },

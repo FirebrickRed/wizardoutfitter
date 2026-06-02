@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import { schoolIcon, SLOT_TO_COLLECTION } from "@/lib/gear/types";
+import { schoolIcon, displayName, SLOT_TO_COLLECTION } from "@/lib/gear/types";
 import { WIZARD_SCHOOLS, type WizardGender } from "@/lib/wizards/types";
 import { useWizards } from "@/lib/wizards/use-wizards";
 import { statSlug, sumEquippedBonuses, sumEquippedBySlug } from "@/lib/wizards/stats";
@@ -11,7 +11,15 @@ import PublishLoadout from "@/app/ui/wizards/publish-loadout";
 const emptyForm = { name: "", school: "Fire", level: "1", gender: "" };
 const SLOT_ORDER = Object.keys(SLOT_TO_COLLECTION);
 // Slugs shown in the base-stats section (so they're not repeated in "From gear").
-const BASE_SLUGS = new Set(["health", "mana", "energy", "pip_conversion", "pip_chance"]);
+// power_pip_chance is the gear slug that feeds the base "Power Pip Chance" line.
+const BASE_SLUGS = new Set([
+  "health",
+  "mana",
+  "energy",
+  "pip_conversion",
+  "pip_chance",
+  "power_pip_chance",
+]);
 
 type BaseStatsRow = {
   health: number;
@@ -278,7 +286,7 @@ export default function WizardDrawer() {
                             <li key={slot} className="flex items-center justify-between gap-2">
                               <span className="min-w-0 truncate">
                                 <span className="capitalize text-stone-500">{slot}:</span>{" "}
-                                {w.equipped?.[slot]?.Name}
+                                {displayName(w.equipped?.[slot]?.Name ?? "")}
                               </span>
                               <button
                                 type="button"
@@ -307,9 +315,9 @@ export default function WizardDrawer() {
                             gear={gearBySlug.pip_conversion ?? 0}
                           />
                           <StatLine
-                            label="Pip Chance"
+                            label="Power Pip Chance"
                             base={baseStats.pip_chance}
-                            gear={gearBySlug.pip_chance ?? 0}
+                            gear={gearBySlug.power_pip_chance ?? 0}
                           />
                         </ul>
                       ) : (

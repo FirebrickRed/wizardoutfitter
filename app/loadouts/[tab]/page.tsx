@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { getSupabase } from "@/lib/supabase/server";
-import { schoolIcon } from "@/lib/gear/types";
+import { schoolIcon, displayName } from "@/lib/gear/types";
 import LoadoutFilters from "@/app/ui/loadouts/loadout-filters";
 
 const TABS = ["stats", "style", "saved", "mine"];
@@ -97,7 +97,7 @@ export default async function LoadoutsTabPage({
                   {Object.entries(l.items ?? {}).map(([slot, it]) => (
                     <li key={slot} className="flex items-baseline justify-between gap-3">
                       <span className="capitalize text-amber-100/70">{slot}</span>
-                      <span className="min-w-0 truncate font-semibold text-amber-50">{it.name ?? "—"}</span>
+                      <span className="min-w-0 truncate font-semibold text-amber-50">{it.name ? displayName(it.name) : "—"}</span>
                     </li>
                   ))}
                 </ul>

@@ -7,14 +7,17 @@
  */
 const SIMPLE = [
   "Health",
-  "Power Pip",
+  "Power Pip Chance",
   "Shadow Pip",
   "Energy",
   "Incoming Life Healing",
   "Outgoing Life Healing",
   "Stun Resistance",
   "Pip Conversion",
-  "Pip Chance",
+  // Start-of-battle pips (wands/decks). Kept distinct: a power pip isn't just
+  // "two pips" — it's only worth 2 for your own school's spells.
+  "Starting Pip",
+  "Starting Power Pip",
   "Fishing Luck",
 ];
 

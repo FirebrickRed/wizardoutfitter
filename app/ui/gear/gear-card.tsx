@@ -5,7 +5,7 @@ import Image from "next/image";
 // Import pure helpers/types directly from `types` (not the `@/lib/gear` barrel):
 // the barrel re-exports the Firestore repository, which would pull the
 // server-only Admin SDK into this Client Component's bundle.
-import { schoolIcon, type GearItem } from "@/lib/gear/types";
+import { schoolIcon, displayName, type GearItem } from "@/lib/gear/types";
 import { useWizards } from "@/lib/wizards/use-wizards";
 import { useCompareMode } from "@/lib/ui/use-compare-mode";
 import { parseBonusValue } from "@/lib/wizards/stats";
@@ -197,7 +197,7 @@ export default function GearCard({ item }: { item: GearItem }) {
         <SchoolBadge school={item.School} />
         <div className="min-w-0 flex-1">
           <h2 className="font-display truncate text-[15px] leading-tight text-amber-50" title={item.Name}>
-            {item.Name}
+            {displayName(item.Name)}
           </h2>
           <p className="truncate text-xs capitalize text-amber-100/60">
             {item.Type} · Level {item.LevelRequirement}

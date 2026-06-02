@@ -81,7 +81,7 @@ export default function ReviewItem({
   async function checkExisting() {
     if (!name.trim()) return;
     const res = await fetch(
-      `/api/admin/gear-lookup?type=${encodeURIComponent(type)}&name=${encodeURIComponent(name.trim())}`,
+      `/api/admin/gear-lookup?type=${encodeURIComponent(type)}&name=${encodeURIComponent(name.trim())}&level=${encodeURIComponent(level)}`,
     );
     if (res.ok) {
       const data = await res.json();
