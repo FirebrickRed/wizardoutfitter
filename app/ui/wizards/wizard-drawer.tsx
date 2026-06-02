@@ -151,7 +151,7 @@ function WizardForm({
       <div className="mt-3 flex gap-2">
         <button
           type="submit"
-          className="flex-1 rounded-md border border-gold/60 bg-rust px-2 py-1.5 font-display text-sm tracking-wide text-white transition-colors hover:bg-ink active:bg-ink"
+          className="flex-1 rounded-md border border-gold/60 bg-rust px-2 py-1.5 font-display text-sm tracking-wide text-white transition-[background-color,transform] duration-150 hover:bg-ink active:scale-95 active:bg-ink"
         >
           {submitLabel}
         </button>
@@ -392,7 +392,7 @@ export default function WizardDrawer() {
                           />
                           <button
                             type="submit"
-                            className="rounded-md border border-gold/60 bg-rust px-2 py-1 font-display tracking-wide text-white transition-colors hover:bg-ink active:bg-ink"
+                            className="rounded-md border border-gold/60 bg-rust px-2 py-1 font-display tracking-wide text-white transition-[background-color,transform] duration-150 hover:bg-ink active:scale-95 active:bg-ink"
                           >
                             Save
                           </button>
@@ -411,7 +411,7 @@ export default function WizardDrawer() {
                         <button
                           type="button"
                           onClick={() => setSavingBuild(true)}
-                          className="rounded-md bg-rust px-2 py-1 font-semibold text-white transition-colors hover:bg-ink active:bg-ink"
+                          className="rounded-md bg-rust px-2 py-1 font-semibold text-white transition-[background-color,transform] duration-150 hover:bg-ink active:scale-95 active:bg-ink"
                         >
                           Save current as build
                         </button>
@@ -464,7 +464,7 @@ export default function WizardDrawer() {
             onClick={startCreate}
             aria-label="Create wizard"
             title="Create wizard"
-            className="mx-auto flex h-9 w-9 items-center justify-center rounded-full border border-gold/60 bg-rust text-xl leading-none text-white transition-colors hover:bg-ink active:bg-ink"
+            className="mx-auto flex h-9 w-9 items-center justify-center rounded-full border border-gold/60 bg-rust text-xl leading-none text-white transition-[background-color,transform] duration-150 hover:bg-ink active:scale-95 active:bg-ink"
           >
             +
           </button>
@@ -483,7 +483,7 @@ export default function WizardDrawer() {
           <button
             type="button"
             onClick={startCreate}
-            className="w-full rounded-md border border-gold/60 bg-rust px-2 py-2 font-display text-sm tracking-wide text-white transition-colors hover:bg-ink active:bg-ink"
+            className="w-full rounded-md border border-gold/60 bg-rust px-2 py-2 font-display text-sm tracking-wide text-white transition-[background-color,transform] duration-150 hover:bg-ink active:scale-95 active:bg-ink"
           >
             + Create wizard
           </button>

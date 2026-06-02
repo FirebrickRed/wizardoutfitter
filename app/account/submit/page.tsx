@@ -46,6 +46,18 @@ export default function SubmitGearPage() {
       fd.set("image", file); // use the state file (covers pasted images)
       const res = await fetch("/api/submit", { method: "POST", body: fd });
       if (res.ok) {
+        // Remember this submission so the account page can show its status.
+        const data = await res.json().catch(() => ({}));
+        if (data?.id) {
+          try {
+            const key = "wo_submissions";
+            const list = JSON.parse(localStorage.getItem(key) ?? "[]");
+            list.unshift({ id: data.id, type: data.type ?? null, at: Date.now() });
+            localStorage.setItem(key, JSON.stringify(list.slice(0, 50)));
+          } catch {
+            /* localStorage unavailable — tracking is best-effort */
+          }
+        }
         formEl.reset();
         setFile(null);
         setStatus("done");
@@ -71,7 +83,7 @@ export default function SubmitGearPage() {
           <button
             type="button"
             onClick={() => setStatus("idle")}
-            className="rounded-md border border-gold/60 bg-rust px-4 py-2 font-display tracking-wide text-white transition-colors hover:bg-ink active:bg-ink"
+            className="rounded-md border border-gold/60 bg-rust px-4 py-2 font-display tracking-wide text-white transition-[background-color,transform] duration-150 hover:bg-ink active:scale-95 active:bg-ink"
           >
             Submit another
           </button>
@@ -139,7 +151,7 @@ export default function SubmitGearPage() {
           <button
             type="submit"
             disabled={status === "sending"}
-            className="rounded-lg border border-gold/60 bg-rust px-5 py-2 font-display tracking-wide text-white transition-colors hover:bg-ink active:bg-ink disabled:opacity-60"
+            className="rounded-lg border border-gold/60 bg-rust px-5 py-2 font-display tracking-wide text-white transition-[background-color,transform] duration-150 hover:bg-ink active:scale-95 active:bg-ink disabled:opacity-60"
           >
             {status === "sending" ? "Submitting…" : "Submit"}
           </button>

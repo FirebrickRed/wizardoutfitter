@@ -6,8 +6,9 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { schoolIcon } from "@/lib/gear/types";
 import { SCHOOLS } from "@/lib/gear/filter-params";
 
-const inputClass = "rounded border border-gold bg-white px-2 py-1 text-sm text-ink";
-const labelClass = "flex flex-col gap-1 text-xs uppercase tracking-wide text-ink";
+const inputClass =
+  "rounded-md border border-gold/70 bg-ink-deep px-2 py-1 text-sm text-white placeholder:text-amber-100/40";
+const labelClass = "flex flex-col gap-1 text-xs uppercase tracking-wide text-amber-100/70";
 
 type State = { q: string; school: string; lvlMin: string; lvlMax: string };
 
@@ -39,7 +40,7 @@ export default function LoadoutFilters() {
   }
 
   return (
-    <div className="mb-4 flex flex-wrap items-end gap-4 rounded-lg border border-gold bg-parchment p-3">
+    <div className="card-header glow-gold mb-4 flex flex-wrap items-end gap-4 rounded-xl border border-gold/60 p-3">
       <label className={labelClass}>
         Search
         <input
@@ -62,7 +63,7 @@ export default function LoadoutFilters() {
             onChange={(e) => commit({ ...state, lvlMin: e.target.value })}
             className={`${inputClass} w-16`}
           />
-          <span className="text-stone-600">–</span>
+          <span className="text-amber-100/50">–</span>
           <input
             type="number"
             min={0}
@@ -80,8 +81,10 @@ export default function LoadoutFilters() {
           <button
             type="button"
             onClick={() => commit({ ...state, school: "" }, true)}
-            className={`rounded border px-2 py-1 text-xs ${
-              state.school === "" ? "border-black bg-white" : "border-transparent hover:bg-white/50"
+            className={`rounded border px-2 py-1 text-xs transition-colors ${
+              state.school === ""
+                ? "border-gold bg-rust text-white"
+                : "border-transparent text-amber-100/70 hover:bg-ink"
             }`}
           >
             All
@@ -93,8 +96,10 @@ export default function LoadoutFilters() {
               title={s}
               aria-pressed={state.school === s}
               onClick={() => commit({ ...state, school: state.school === s ? "" : s }, true)}
-              className={`rounded border p-0.5 ${
-                state.school === s ? "border-black bg-white" : "border-transparent opacity-70 hover:opacity-100"
+              className={`rounded border p-0.5 transition-colors ${
+                state.school === s
+                  ? "border-gold bg-rust ring-1 ring-gold"
+                  : "border-transparent opacity-70 hover:opacity-100"
               }`}
             >
               <Image src={schoolIcon(s)} alt={s} width={24} height={24} className="h-6 w-6" />

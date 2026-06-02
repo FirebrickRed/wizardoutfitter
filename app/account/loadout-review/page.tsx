@@ -22,7 +22,7 @@ export default async function LoadoutReviewPage({ searchParams }: PageProps) {
             />
             <button
               type="submit"
-              className="rounded-md border border-gold/60 bg-rust px-4 py-2 font-display tracking-wide text-white transition-colors hover:bg-ink active:bg-ink"
+              className="rounded-md border border-gold/60 bg-rust px-4 py-2 font-display tracking-wide text-white transition-[background-color,transform] duration-150 hover:bg-ink active:scale-95 active:bg-ink"
             >
               Sign in
             </button>

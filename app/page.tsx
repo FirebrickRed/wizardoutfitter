@@ -13,7 +13,7 @@ export default function Home() {
       <div className="mt-2 flex flex-wrap items-center justify-center gap-3">
         <Link
           href="/backpack/hats"
-          className="rounded-lg border border-gold/70 bg-rust px-6 py-3 font-display text-lg tracking-wide text-white shadow-md transition-colors hover:bg-ink active:bg-ink"
+          className="rounded-lg border border-gold/70 bg-rust px-6 py-3 font-display text-lg tracking-wide text-white shadow-md transition-[background-color,transform] duration-150 hover:bg-ink active:scale-95 active:bg-ink"
         >
           Browse Gear
         </Link>

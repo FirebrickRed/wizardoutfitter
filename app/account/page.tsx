@@ -1,4 +1,5 @@
 import Link from "next/link";
+import YourSubmissions from "@/app/ui/account/your-submissions";
 
 // Placeholder account area. User accounts are future; for now it hosts the
 // gear-submission flow (and later: your wizards, builds, reviews).
@@ -12,7 +13,7 @@ export default function AccountPage() {
       <div className="flex flex-wrap gap-3">
         <Link
           href="/account/submit"
-          className="inline-block rounded-lg border border-gold/60 bg-rust px-5 py-3 font-display tracking-wide text-white transition-colors hover:bg-ink active:bg-ink"
+          className="inline-block rounded-lg border border-gold/60 bg-rust px-5 py-3 font-display tracking-wide text-white transition-[background-color,transform] duration-150 hover:bg-ink active:scale-95 active:bg-ink"
         >
           Submit gear
         </Link>
@@ -29,6 +30,8 @@ export default function AccountPage() {
           Review loadouts (admin)
         </Link>
       </div>
+
+      <YourSubmissions />
     </div>
   );
 }

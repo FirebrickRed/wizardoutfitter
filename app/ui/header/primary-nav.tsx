@@ -6,9 +6,9 @@ import { usePathname } from "next/navigation";
 // Three states from the mock: default (transparent + dark text + side dividers),
 // hover (lighter maroon fill), selected (darker maroon fill). No underline.
 const item =
-  "font-display relative flex items-center px-5 py-4 tracking-wide transition-colors hover:bg-rust hover:text-white " +
-  "before:absolute before:left-0 before:top-1/2 before:h-3/4 before:w-0.5 before:-translate-y-1/2 before:bg-black/40 hover:before:bg-white " +
-  "after:absolute after:right-0 after:top-1/2 after:h-3/4 after:w-0.5 after:-translate-y-1/2 after:bg-black/40 hover:after:bg-white";
+  "font-display relative flex items-center px-5 py-4 tracking-wide transition-[color,background-color,transform] duration-150 hover:bg-rust hover:text-white active:scale-[0.97] " +
+  "before:absolute before:left-0 before:top-1/2 before:h-3/4 before:w-0.5 before:-translate-y-1/2 before:bg-black/40 before:transition-colors hover:before:bg-white " +
+  "after:absolute after:right-0 after:top-1/2 after:h-3/4 after:w-0.5 after:-translate-y-1/2 after:bg-black/40 after:transition-colors hover:after:bg-white";
 const active = "bg-ink text-white before:bg-white after:bg-white hover:bg-ink";
 
 export default function PrimaryNav() {
@@ -22,7 +22,7 @@ export default function PrimaryNav() {
     >
       <Link
         href="/"
-        className="font-display text-game flex items-center px-5 py-3 text-2xl tracking-wide text-white transition-colors hover:text-gold-light"
+        className="font-display text-game flex items-center px-5 py-3 text-2xl tracking-wide text-white transition-[color,transform] duration-150 hover:text-gold-light active:scale-[0.97]"
       >
         Wizard Outfitter
       </Link>

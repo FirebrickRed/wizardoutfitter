@@ -43,14 +43,17 @@ export async function POST(request: Request) {
     return Response.json({ error: uploadError.message }, { status: 500 });
   }
 
-  const { error: insertError } = await supabase
+  const { data: inserted, error: insertError } = await supabase
     .from("gear_submission")
-    .insert({ image_path: path, note: note || null, parsed: type ? { type } : null });
+    .insert({ image_path: path, note: note || null, parsed: type ? { type } : null })
+    .select("id")
+    .single();
   if (insertError) {
     // Roll back the orphaned upload so a failed insert doesn't leave a file behind.
     await supabase.storage.from(SUBMISSIONS_BUCKET).remove([path]);
     return Response.json({ error: insertError.message }, { status: 500 });
   }
 
-  return Response.json({ ok: true });
+  // Return the id so the client can track this submission's status (localStorage).
+  return Response.json({ ok: true, id: inserted.id, type: type || null });
 }
