@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import Image from "next/image";
 import exampleImg from "../../../public/DragoonsVibrantHelm.png";
 
@@ -9,16 +9,43 @@ type Status = "idle" | "sending" | "done" | "error";
 export default function SubmitGearPage() {
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState("");
+  const [file, setFile] = useState<File | null>(null);
+
+  // Paste a screenshot directly with Ctrl/Cmd+V.
+  useEffect(() => {
+    function onPaste(e: ClipboardEvent) {
+      const item = Array.from(e.clipboardData?.items ?? []).find((i) =>
+        i.type.startsWith("image/"),
+      );
+      const pasted = item?.getAsFile();
+      if (pasted) setFile(pasted);
+    }
+    window.addEventListener("paste", onPaste);
+    return () => window.removeEventListener("paste", onPaste);
+  }, []);
+
+  const previewUrl = useMemo(() => (file ? URL.createObjectURL(file) : null), [file]);
+  useEffect(() => () => {
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+  }, [previewUrl]);
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (!file) {
+      setError("Choose or paste a screenshot first.");
+      setStatus("error");
+      return;
+    }
     const formEl = e.currentTarget;
     setStatus("sending");
     setError("");
     try {
-      const res = await fetch("/api/submit", { method: "POST", body: new FormData(formEl) });
+      const fd = new FormData(formEl);
+      fd.set("image", file); // use the state file (covers pasted images)
+      const res = await fetch("/api/submit", { method: "POST", body: fd });
       if (res.ok) {
         formEl.reset();
+        setFile(null);
         setStatus("done");
       } else {
         const data = await res.json().catch(() => ({}));
@@ -55,7 +82,7 @@ export default function SubmitGearPage() {
     <div className="max-w-lg px-4 py-6">
       <h1 className="mb-2 text-2xl text-[#3C0000]">Submit gear</h1>
       <p className="mb-4 text-stone-700">
-        Upload a screenshot of an item&apos;s in-game tooltip. An admin reviews every
+        Upload (or paste) a screenshot of an item&apos;s in-game tooltip. An admin reviews every
         submission before it&apos;s added to the database.
       </p>
 
@@ -73,25 +100,25 @@ export default function SubmitGearPage() {
 
       <form onSubmit={onSubmit} className="flex flex-col gap-4">
         {/* Honeypot — hidden from people, often filled by bots. */}
-        <input
-          type="text"
-          name="website"
-          tabIndex={-1}
-          autoComplete="off"
-          aria-hidden="true"
-          className="hidden"
-        />
+        <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
 
         <label className="flex flex-col gap-1 text-sm text-[#3C0000]">
-          Item screenshot (PNG/JPG/WebP, under 5 MB)
+          Item screenshot — choose a file, or press Ctrl/Cmd+V to paste
           <input
             type="file"
-            name="image"
             accept="image/png,image/jpeg,image/webp"
-            required
+            onChange={(e) => setFile(e.target.files?.[0] ?? null)}
             className={fieldClass}
           />
         </label>
+
+        {previewUrl && (
+          <div>
+            <p className="mb-1 text-xs text-stone-600">Selected image:</p>
+            {/* eslint-disable-next-line @next/next/no-img-element -- local blob preview */}
+            <img src={previewUrl} alt="Selected screenshot" className="max-h-72 w-auto rounded border-2 border-[#b4821b]" />
+          </div>
+        )}
 
         <label className="flex flex-col gap-1 text-sm text-[#3C0000]">
           Note (optional)

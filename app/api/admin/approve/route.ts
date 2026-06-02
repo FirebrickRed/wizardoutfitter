@@ -16,13 +16,14 @@ export async function POST(request: Request) {
   if (!body?.name || !body?.type) {
     return Response.json({ error: "name and type are required" }, { status: 400 });
   }
-  const { submissionId, name, type, school, level, bonuses } = body as {
+  const { submissionId, name, type, school, level, bonuses, obtainedBy } = body as {
     submissionId: number;
     name: string;
     type: string;
     school?: string;
     level?: number | string;
     bonuses?: Record<string, string>;
+    obtainedBy?: Record<string, unknown> | null;
   };
 
   const supabase = getSupabaseAdmin();
@@ -32,6 +33,7 @@ export async function POST(request: Request) {
     school: school || "Any",
     level: Number(level) || 0,
     bonuses: bonuses ?? {},
+    obtained_by: obtainedBy && Object.keys(obtainedBy).length > 0 ? obtainedBy : null,
     source: "submission",
     updated_at: new Date().toISOString(),
   };

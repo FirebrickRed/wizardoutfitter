@@ -51,12 +51,16 @@ export function parseTooltipText(text: string): ParsedTooltip {
     }
   }
 
-  const name =
-    nameLines
-      .join(" ")
-      .replace(/[^A-Za-z0-9'’ ()+\-]/g, "")
-      .replace(/\s+/g, " ")
-      .trim() || null;
+  const rawName = nameLines
+    .join(" ")
+    .replace(/[^A-Za-z0-9'’ ()+\-]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  // OCR yields the title in ALL CAPS; title-case it for consistent stored data
+  // (word-initials only, so "DRAGOON'S" -> "Dragoon's"). Admin can still edit.
+  const name = rawName
+    ? rawName.toLowerCase().replace(/(^|\s)([a-z])/g, (_, sp, c) => sp + c.toUpperCase())
+    : null;
 
   return { name, level, bonuses };
 }

@@ -29,6 +29,11 @@ export default function ReviewItem({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [parsing, setParsing] = useState(false);
+  const [suggestions, setSuggestions] = useState<{ id: number; name: string; level: number }[]>([]);
+  const [droppedBy, setDroppedBy] = useState("");
+  const [crownShop, setCrownShop] = useState("");
+  const [quest, setQuest] = useState("");
+  const [crafted, setCrafted] = useState("");
 
   // Free, client-side OCR: read the screenshot and pre-fill the form. Imperfect —
   // the admin corrects before approving. Tesseract is lazy-loaded on click.
@@ -66,8 +71,25 @@ export default function ReviewItem({
     const res = await fetch(
       `/api/admin/gear-lookup?type=${encodeURIComponent(type)}&name=${encodeURIComponent(name.trim())}`,
     );
-    setExisting(res.ok ? await res.json() : null);
+    if (res.ok) {
+      const data = await res.json();
+      setExisting(data.exact ?? null);
+      setSuggestions(data.suggestions ?? []);
+    } else {
+      setExisting(null);
+      setSuggestions([]);
+    }
     setChecked(true);
+  }
+
+  function buildObtainedBy() {
+    const out: Record<string, unknown> = {};
+    const drops = droppedBy.split(",").map((s) => s.trim()).filter(Boolean);
+    if (drops.length) out.DroppedBy = drops;
+    if (crownShop.trim()) out.CrownShop = crownShop.trim();
+    if (quest.trim()) out.QuestItem = quest.trim();
+    if (crafted.trim()) out.Crafted = crafted.trim();
+    return out;
   }
 
   async function approve() {
@@ -87,6 +109,7 @@ export default function ReviewItem({
         school,
         level: Number(level) || 0,
         bonuses: buildBonuses(),
+        obtainedBy: buildObtainedBy(),
       }),
     });
     if (res.ok) router.refresh();
@@ -198,6 +221,29 @@ export default function ReviewItem({
             <p className="text-xs text-green-800">✓ New item.</p>
           ))}
 
+        {suggestions.length > 0 && (
+          <p className="text-xs text-stone-700">
+            Did you mean:{" "}
+            {suggestions.map((s, i) => (
+              <span key={s.id}>
+                {i > 0 && ", "}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setName(s.name);
+                    setExisting({ id: s.id, name: s.name, level: s.level, bonuses: null });
+                    setSuggestions([]);
+                    setChecked(true);
+                  }}
+                  className="underline"
+                >
+                  {s.name} (Lvl {s.level})
+                </button>
+              </span>
+            ))}
+          </p>
+        )}
+
         <p className="mt-1 text-xs font-semibold uppercase">Bonuses</p>
         <div className="flex flex-col gap-1">
           {bonusRows.map((r, i) => (
@@ -232,6 +278,34 @@ export default function ReviewItem({
           >
             + Add bonus
           </button>
+        </div>
+
+        <p className="mt-1 text-xs font-semibold uppercase">Obtained by (optional)</p>
+        <div className="flex flex-col gap-1">
+          <input
+            value={droppedBy}
+            onChange={(e) => setDroppedBy(e.target.value)}
+            placeholder="Dropped by (comma-separated)"
+            className={fieldClass}
+          />
+          <input
+            value={crownShop}
+            onChange={(e) => setCrownShop(e.target.value)}
+            placeholder="Crown Shop (e.g. 8995 Crowns)"
+            className={fieldClass}
+          />
+          <input
+            value={quest}
+            onChange={(e) => setQuest(e.target.value)}
+            placeholder="Quest name"
+            className={fieldClass}
+          />
+          <input
+            value={crafted}
+            onChange={(e) => setCrafted(e.target.value)}
+            placeholder="Crafted (recipe / where to learn)"
+            className={fieldClass}
+          />
         </div>
 
         {submission.note && <p className="mt-1 text-xs text-stone-700">Note: {submission.note}</p>}
