@@ -94,7 +94,7 @@ function WizardForm({
               form.school === s ? "border-black bg-white" : "border-transparent opacity-70 hover:opacity-100"
             }`}
           >
-            <Image src={schoolIcon(s)} alt={s} width={24} height={24} />
+            <Image src={schoolIcon(s)} alt={s} width={24} height={24} className="h-6 w-6" />
           </button>
         ))}
       </div>
@@ -249,7 +249,7 @@ export default function WizardDrawer() {
                         alt={w.school}
                         width={active ? 36 : 28}
                         height={active ? 36 : 28}
-                        className="shrink-0"
+                        className={`shrink-0 ${active ? "h-9 w-9" : "h-7 w-7"}`}
                       />
                       <span className="min-w-0">
                         <span className="block truncate text-sm font-semibold" title={w.name}>
@@ -436,6 +436,7 @@ export default function WizardDrawer() {
                     alt={w.school}
                     width={active ? 44 : 32}
                     height={active ? 44 : 32}
+                    className={active ? "h-11 w-11" : "h-8 w-8"}
                   />
                 </button>
               );

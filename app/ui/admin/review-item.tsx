@@ -42,6 +42,10 @@ export default function ReviewItem({
   const [crownShop, setCrownShop] = useState("");
   const [quest, setQuest] = useState("");
   const [crafted, setCrafted] = useState("");
+  const [isAuctionable, setIsAuctionable] = useState(true);
+  const [isTradeable, setIsTradeable] = useState(true);
+  const [isSellable, setIsSellable] = useState(true);
+  const [isRetired, setIsRetired] = useState(false);
 
   // Free, client-side OCR: read the screenshot and pre-fill the form. Imperfect —
   // the admin corrects before approving. Tesseract is lazy-loaded on click.
@@ -118,6 +122,10 @@ export default function ReviewItem({
         level: Number(level) || 0,
         bonuses: buildBonuses(),
         obtainedBy: buildObtainedBy(),
+        isAuctionable,
+        isTradeable,
+        isSellable,
+        isRetired,
       }),
     });
     if (res.ok) router.refresh();
@@ -199,7 +207,7 @@ export default function ReviewItem({
                     school === s ? "border-black bg-white" : "border-transparent opacity-70 hover:opacity-100"
                   }`}
                 >
-                  <Image src={schoolIcon(s)} alt={s} width={24} height={24} />
+                  <Image src={schoolIcon(s)} alt={s} width={24} height={24} className="h-6 w-6" />
                 </button>
               ))}
             </div>
@@ -286,6 +294,25 @@ export default function ReviewItem({
           >
             + Add bonus
           </button>
+        </div>
+
+        <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs">
+          <label className="flex items-center gap-1">
+            <input type="checkbox" checked={isAuctionable} onChange={(e) => setIsAuctionable(e.target.checked)} />
+            Auctionable
+          </label>
+          <label className="flex items-center gap-1">
+            <input type="checkbox" checked={isTradeable} onChange={(e) => setIsTradeable(e.target.checked)} />
+            Tradeable
+          </label>
+          <label className="flex items-center gap-1">
+            <input type="checkbox" checked={isSellable} onChange={(e) => setIsSellable(e.target.checked)} />
+            Sellable
+          </label>
+          <label className="flex items-center gap-1">
+            <input type="checkbox" checked={isRetired} onChange={(e) => setIsRetired(e.target.checked)} />
+            Retired
+          </label>
         </div>
 
         <p className="mt-1 text-xs font-semibold uppercase">Obtained by (optional)</p>

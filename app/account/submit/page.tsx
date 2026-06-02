@@ -81,26 +81,15 @@ export default function SubmitGearPage() {
   const fieldClass = "rounded border border-[#b4821b] bg-white px-3 py-2 text-[#3C0000]";
 
   return (
-    <div className="max-w-lg px-4 py-6">
+    <div className="px-4 py-6">
       <h1 className="mb-2 text-2xl text-[#3C0000]">Submit gear</h1>
       <p className="mb-4 text-stone-700">
         Upload (or paste) a screenshot of an item&apos;s in-game tooltip. An admin reviews every
         submission before it&apos;s added to the database.
       </p>
 
-      <figure className="mb-5">
-        <Image
-          src={exampleImg}
-          alt="Example: an item's in-game tooltip"
-          className="h-auto w-56 rounded border-2 border-[#b4821b]"
-          placeholder="blur"
-        />
-        <figcaption className="mt-1 text-xs text-stone-600">
-          Example — a clear shot of the item&apos;s tooltip like this is perfect.
-        </figcaption>
-      </figure>
-
-      <form onSubmit={onSubmit} className="flex flex-col gap-4">
+      <div className="flex flex-col gap-6 md:flex-row md:items-start">
+        <form onSubmit={onSubmit} className="flex flex-1 flex-col gap-4 md:max-w-lg">
         {/* Honeypot — hidden from people, often filled by bots. */}
         <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
 
@@ -154,7 +143,20 @@ export default function SubmitGearPage() {
           </button>
           {status === "error" && <p className="mt-2 text-red-800">{error}</p>}
         </div>
-      </form>
+        </form>
+
+        <figure className="md:w-56 md:shrink-0">
+          <Image
+            src={exampleImg}
+            alt="Example: an item's in-game tooltip"
+            className="h-auto w-56 rounded border-2 border-[#b4821b]"
+            placeholder="blur"
+          />
+          <figcaption className="mt-1 text-xs text-stone-600">
+            Example — a clear shot of the item&apos;s tooltip like this is perfect.
+          </figcaption>
+        </figure>
+      </div>
     </div>
   );
 }

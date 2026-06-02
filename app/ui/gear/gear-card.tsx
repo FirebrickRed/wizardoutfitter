@@ -141,7 +141,7 @@ export default function GearCard({ item }: { item: GearItem }) {
           alt={`${item.School} school`}
           width={32}
           height={32}
-          className="shrink-0"
+          className="h-8 w-8 shrink-0"
         />
         <div className="min-w-0 flex-1">
           <h2 className="truncate text-base leading-tight" title={item.Name}>

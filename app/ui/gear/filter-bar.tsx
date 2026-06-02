@@ -147,7 +147,7 @@ export default function FilterBar() {
                   : "border-transparent opacity-70 hover:opacity-100"
               }`}
             >
-              <Image src={schoolIcon(s)} alt={s} width={24} height={24} />
+              <Image src={schoolIcon(s)} alt={s} width={24} height={24} className="h-6 w-6" />
             </button>
           ))}
         </div>

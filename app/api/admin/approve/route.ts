@@ -16,15 +16,20 @@ export async function POST(request: Request) {
   if (!body?.name || !body?.type) {
     return Response.json({ error: "name and type are required" }, { status: 400 });
   }
-  const { submissionId, name, type, school, level, bonuses, obtainedBy } = body as {
-    submissionId: number;
-    name: string;
-    type: string;
-    school?: string;
-    level?: number | string;
-    bonuses?: Record<string, string>;
-    obtainedBy?: Record<string, unknown> | null;
-  };
+  const { submissionId, name, type, school, level, bonuses, obtainedBy, isAuctionable, isTradeable, isSellable, isRetired } =
+    body as {
+      submissionId: number;
+      name: string;
+      type: string;
+      school?: string;
+      level?: number | string;
+      bonuses?: Record<string, string>;
+      obtainedBy?: Record<string, unknown> | null;
+      isAuctionable?: boolean;
+      isTradeable?: boolean;
+      isSellable?: boolean;
+      isRetired?: boolean;
+    };
 
   const supabase = getSupabaseAdmin();
 
@@ -34,6 +39,10 @@ export async function POST(request: Request) {
     level: Number(level) || 0,
     bonuses: bonuses ?? {},
     obtained_by: obtainedBy && Object.keys(obtainedBy).length > 0 ? obtainedBy : null,
+    is_auctionable: Boolean(isAuctionable),
+    is_tradeable: Boolean(isTradeable),
+    is_sellable: Boolean(isSellable),
+    is_retired: Boolean(isRetired),
     source: "submission",
     updated_at: new Date().toISOString(),
   };
