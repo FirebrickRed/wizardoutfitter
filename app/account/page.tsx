@@ -22,6 +22,12 @@ export default function AccountPage() {
         >
           Review submissions (admin)
         </Link>
+        <Link
+          href="/account/loadout-review"
+          className="inline-block rounded-lg border-2 border-[#b4821b] px-5 py-3 text-[#3C0000] hover:bg-[#C4AC89]"
+        >
+          Review loadouts (admin)
+        </Link>
       </div>
     </div>
   );
