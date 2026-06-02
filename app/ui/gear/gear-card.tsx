@@ -122,6 +122,9 @@ export default function GearCard({ item }: { item: GearItem }) {
   const equippedInSlot = activeWizard?.equipped?.[item.Type] ?? null;
   // Compare to the item equipped in this slot — but not to itself.
   const compareTo = compareMode && equippedInSlot && !equippedHere ? equippedInSlot : null;
+  // A wizard can only equip its own school's gear or "Any"-school gear.
+  const wrongSchool =
+    !!activeWizard && item.School !== "Any" && item.School !== activeWizard.school;
 
   const faces = [
     { label: "Bonuses", render: () => <BonusesFace item={item} compareTo={compareTo} /> },
@@ -149,7 +152,21 @@ export default function GearCard({ item }: { item: GearItem }) {
           </h2>
           <p className="text-xs text-stone-100">Level {item.LevelRequirement}</p>
         </div>
-        {activeWizard ? (
+        {!activeWizard ? (
+          <span
+            className="shrink-0 text-xs text-stone-400"
+            title="Select a wizard in the drawer to equip"
+          >
+            —
+          </span>
+        ) : wrongSchool ? (
+          <span
+            className="shrink-0 text-xs text-stone-300"
+            title={`${activeWizard.school} can't equip ${item.School} gear`}
+          >
+            {item.School} only
+          </span>
+        ) : (
           <button
             type="button"
             onClick={() => (equippedHere ? unequip(item.Type) : equip(item))}
@@ -159,13 +176,6 @@ export default function GearCard({ item }: { item: GearItem }) {
           >
             {equippedHere ? "Equipped ✓" : "Equip"}
           </button>
-        ) : (
-          <span
-            className="shrink-0 text-xs text-stone-400"
-            title="Select a wizard in the drawer to equip"
-          >
-            —
-          </span>
         )}
       </header>
 
