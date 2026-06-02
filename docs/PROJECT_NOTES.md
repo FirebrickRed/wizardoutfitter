@@ -165,8 +165,12 @@ Target: **Netlify** (the user's portfolio is already hosted there), served at th
   upload + pending row). Single-admin gate (`ADMIN_PASSWORD` env, httpOnly cookie) →
   `/account/review`: pending list + screenshot + editable form + new-vs-update lookup →
   approve upserts `gear` + rebuilds `gear_stat` + deletes screenshot. Admin client:
-  `lib/supabase/admin.ts` (service role). **Phase 2:** auto-parse the screenshot (LLM-vision)
-  to pre-fill the form. **Before public launch:** Cloudflare Turnstile + per-IP rate limit
+  `lib/supabase/admin.ts` (service role). **Phase 2 BUILT (free):** "Parse screenshot (OCR)"
+  button uses tesseract.js **client-side** (no API/key/cost) → `lib/gear/parse-tooltip.ts`
+  pre-fills the form (stat names normalized to `lib/gear/bonus-catalog.ts`). Pluggable — swap
+  in Claude vision later if OCR accuracy frustrates (user is cost-averse; re-suggest then).
+  **Deferred:** multiple images per submission (image_path → array); sets/cards.
+  **Before public launch:** Cloudflare Turnstile + per-IP rate limit
   (honeypot alone isn't enough); the human-approval gate keeps spam out of live data meanwhile.
 - **Crafting recipes:** own `recipe` table (crafts_gear_id, source, reagents) shown
   inline on the item — deferred until core works and real recipe data is confirmed.
