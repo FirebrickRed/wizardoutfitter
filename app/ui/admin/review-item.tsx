@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { SLOT_TO_COLLECTION } from "@/lib/gear/types";
+import { SLOT_TO_COLLECTION, schoolIcon } from "@/lib/gear/types";
 import { SCHOOLS } from "@/lib/gear/filter-params";
 import { BONUS_CATALOG } from "@/lib/gear/bonus-catalog";
 import { parseTooltipText } from "@/lib/gear/parse-tooltip";
@@ -152,16 +153,26 @@ export default function ReviewItem({
           </label>
         </div>
 
-        <div className="flex gap-2">
-          <label className="flex flex-1 flex-col gap-1 text-xs uppercase">
+        <div className="flex flex-wrap items-end gap-3">
+          <div className="flex flex-col gap-1 text-xs uppercase">
             School
-            <select value={school} onChange={(e) => setSchool(e.target.value)} className={fieldClass}>
-              <option value="Any">Any</option>
-              {SCHOOLS.map((s) => (
-                <option key={s} value={s}>{s}</option>
+            <div className="flex flex-wrap gap-1">
+              {["Any", ...SCHOOLS].map((s) => (
+                <button
+                  key={s}
+                  type="button"
+                  title={s}
+                  aria-pressed={school === s}
+                  onClick={() => setSchool(s)}
+                  className={`rounded border p-0.5 ${
+                    school === s ? "border-black bg-white" : "border-transparent opacity-70 hover:opacity-100"
+                  }`}
+                >
+                  <Image src={schoolIcon(s)} alt={s} width={24} height={24} />
+                </button>
               ))}
-            </select>
-          </label>
+            </div>
+          </div>
           <label className="flex flex-col gap-1 text-xs uppercase">
             Level
             <input type="number" min={0} value={level} onChange={(e) => setLevel(e.target.value)} className={`${fieldClass} w-20`} />
