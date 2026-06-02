@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { SLOT_TO_COLLECTION } from "@/lib/gear/types";
 import { SCHOOLS } from "@/lib/gear/filter-params";
 import { BONUS_CATALOG } from "@/lib/gear/bonus-catalog";
+import { parseTooltipText } from "@/lib/gear/parse-tooltip";
 
 const SLOTS = Object.keys(SLOT_TO_COLLECTION);
 const fieldClass = "rounded border border-[#b4821b] bg-white px-2 py-1 text-sm text-[#3C0000]";
@@ -26,6 +27,29 @@ export default function ReviewItem({
   const [checked, setChecked] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [parsing, setParsing] = useState(false);
+
+  // Free, client-side OCR: read the screenshot and pre-fill the form. Imperfect —
+  // the admin corrects before approving. Tesseract is lazy-loaded on click.
+  async function parseScreenshot() {
+    if (!submission.imageUrl) return;
+    setParsing(true);
+    setError("");
+    try {
+      const { default: Tesseract } = await import("tesseract.js");
+      const blob = await (await fetch(submission.imageUrl)).blob();
+      const { data } = await Tesseract.recognize(blob, "eng");
+      const parsed = parseTooltipText(data.text);
+      if (parsed.name) setName(parsed.name);
+      if (parsed.level != null) setLevel(String(parsed.level));
+      if (parsed.bonuses.length > 0) setBonusRows(parsed.bonuses);
+      setChecked(false);
+    } catch (e) {
+      setError(`OCR failed: ${e instanceof Error ? e.message : "unknown error"}`);
+    } finally {
+      setParsing(false);
+    }
+  }
 
   function setRow(i: number, patch: Partial<{ key: string; value: string }>) {
     setBonusRows((rows) => rows.map((r, idx) => (idx === i ? { ...r, ...patch } : r)));
@@ -98,6 +122,18 @@ export default function ReviewItem({
 
       {/* Left: editable form (what will be saved). */}
       <div className="flex flex-col gap-2">
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={parseScreenshot}
+            disabled={parsing || !submission.imageUrl}
+            className="rounded border border-[#b4821b] bg-white px-3 py-1 text-sm font-semibold hover:bg-[#b4821b] hover:text-black disabled:opacity-60"
+          >
+            {parsing ? "Reading screenshot…" : "Parse screenshot (OCR)"}
+          </button>
+          <span className="text-xs text-stone-600">OCR is rough — double-check everything.</span>
+        </div>
+
         <div className="flex gap-2">
           <label className="flex flex-1 flex-col gap-1 text-xs uppercase">
             Name
