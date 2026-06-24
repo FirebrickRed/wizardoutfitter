@@ -184,6 +184,7 @@ export default function WizardDrawer() {
   const [savingBuild, setSavingBuild] = useState(false);
   const [buildName, setBuildName] = useState("");
   const [baseStats, setBaseStats] = useState<BaseStatsRow | null>(null);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
 
   // Fetch the active wizard's base stats (by school + level) from Supabase.
   const aId = activeWizard?.id;
@@ -208,6 +209,25 @@ export default function WizardDrawer() {
   function startCreate() {
     setOpen(true);
     setCreating(true);
+  }
+
+  // Build a self-contained share link: the URL carries the loadout (school,
+  // level, and the equipped item ids); /share fetches each item's stats fresh.
+  function copyShareLink(w: (typeof wizards)[number]) {
+    const items: Record<string, number> = {};
+    for (const slot of SLOT_ORDER) {
+      const it = w.equipped?.[slot];
+      if (it) items[slot] = Number(it.id);
+    }
+    if (Object.keys(items).length === 0) return;
+    const json = JSON.stringify({ n: w.name, s: w.school, l: w.level, i: items });
+    let bin = "";
+    new TextEncoder().encode(json).forEach((byte) => (bin += String.fromCharCode(byte)));
+    const b = btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    const url = `${window.location.origin}/share?b=${b}`;
+    navigator.clipboard?.writeText(url);
+    setCopiedId(w.id);
+    setTimeout(() => setCopiedId((c) => (c === w.id ? null : c)), 2000);
   }
 
   return (
@@ -416,6 +436,15 @@ export default function WizardDrawer() {
                           Save current as build
                         </button>
                       )}
+
+                      <button
+                        type="button"
+                        onClick={() => copyShareLink(w)}
+                        disabled={!Object.keys(w.equipped ?? {}).length}
+                        className="rounded-md border border-gold/60 bg-rust px-2 py-1 font-display tracking-wide text-white transition-[background-color,transform] duration-150 hover:bg-ink active:scale-95 active:bg-ink disabled:opacity-60"
+                      >
+                        {copiedId === w.id ? "Link copied ✓" : "Copy share link"}
+                      </button>
 
                       <PublishLoadout wizard={w} />
                     </div>
