@@ -21,6 +21,9 @@ const body = Nunito({
 });
 
 export const metadata: Metadata = {
+  // Used to resolve relative OG/preview image URLs (set NEXT_PUBLIC_SITE_URL on
+  // the host to your real domain so link unfurls point at the live site).
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
   title: "Wizard Outfitter",
   description: "Browse gear, compare items, and manage wizard loadouts",
 };

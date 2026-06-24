@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { getSupabase } from "@/lib/supabase/server";
@@ -26,6 +27,31 @@ function decodeBuild(b?: string): Build | null {
   } catch {
     return null;
   }
+}
+
+// Link-unfurl preview: title + a description listing the gear, plus a generated
+// preview image (/share/og). This is what shows when the link is pasted into
+// Discord/iMessage/Twitter/etc. before anyone clicks it.
+export async function generateMetadata({ searchParams }: { searchParams: Search }): Promise<Metadata> {
+  const { b } = await searchParams;
+  const build = decodeBuild(b);
+  if (!build?.i || Object.keys(build.i).length === 0) {
+    return { title: "Shared loadout · Wizard Outfitter" };
+  }
+  const ids = Object.values(build.i).map(Number).filter((n) => Number.isFinite(n));
+  const { data } = await getSupabase().from("gear").select("id, name").in("id", ids);
+  const names = (data ?? []).map((r) => displayName(r.name));
+  const title = `${build.n || "Wizard loadout"} — ${build.s ?? "Any"} Lvl ${build.l ?? "?"}`;
+  const description = names.length
+    ? `${names.length} items · ${names.join(", ")}`
+    : "A Wizard101 loadout shared from Wizard Outfitter";
+  const image = `/share/og?b=${encodeURIComponent(b ?? "")}`;
+  return {
+    title,
+    description,
+    openGraph: { title, description, type: "website", images: [{ url: image, width: 1200, height: 630 }] },
+    twitter: { card: "summary_large_image", title, description, images: [image] },
+  };
 }
 
 export default async function SharePage({ searchParams }: { searchParams: Search }) {
