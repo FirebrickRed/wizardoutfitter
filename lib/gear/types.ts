@@ -40,6 +40,8 @@ export type ObtainedBy = {
   CrownShop?: string;
   DroppedBy?: string[];
   QuestItem?: string;
+  Crafted?: string;
+  CardPack?: string;
 };
 
 export type SellingPrice = {

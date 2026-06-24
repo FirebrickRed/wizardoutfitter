@@ -39,3 +39,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local WC examples used to develop the import parser (inputs, not assets)
+/public/wcSource/
+/public/example_wizard_central_item*.png

@@ -28,7 +28,7 @@ export async function GET(request: Request) {
   const key = base.split(/\s+/).slice(0, 2).join(" ").replace(/[%_]/g, "");
   const { data: cands } = await supabase
     .from("gear")
-    .select("id, name, level, bonuses")
+    .select("id, name, level, bonuses, school, obtained_by, is_tradeable, is_auctionable, source, sockets, incomplete, incomplete_note")
     .eq("type", type)
     .ilike("name", `%${key}%`)
     .limit(50);

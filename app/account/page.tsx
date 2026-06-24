@@ -29,6 +29,12 @@ export default function AccountPage() {
         >
           Review loadouts (admin)
         </Link>
+        <Link
+          href="/account/import"
+          className="inline-block rounded-lg border border-gold bg-parchment px-5 py-3 font-display tracking-wide text-ink transition-colors hover:bg-sand"
+        >
+          Import / coverage (admin)
+        </Link>
       </div>
 
       <YourSubmissions />

@@ -81,3 +81,14 @@ body {
 ::-webkit-scrollbar-track {
   background: transparent;
 }
+
+/* Native buttons default to the arrow cursor — make clickable things look it. */
+button:not(:disabled),
+[role="button"]:not(:disabled),
+summary,
+label:has(> input[type="file"]) {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: not-allowed;
+}

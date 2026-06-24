@@ -155,9 +155,15 @@ function DetailsFace({ item }: { item: GearItem }) {
         <ul className="mt-1 list-disc pl-5 text-amber-50 marker:text-gold">
           {ObtainedBy?.CrownShop && <li>Crown Shop: {ObtainedBy.CrownShop}</li>}
           {ObtainedBy?.QuestItem && <li>Quest: {ObtainedBy.QuestItem}</li>}
+          {ObtainedBy?.Crafted && <li>Crafted: {ObtainedBy.Crafted}</li>}
+          {ObtainedBy?.CardPack && <li>Card Pack: {ObtainedBy.CardPack}</li>}
           {ObtainedBy?.DroppedBy?.length ? <li>Dropped by: {ObtainedBy.DroppedBy.join(", ")}</li> : null}
           {!ObtainedBy ||
-          (!ObtainedBy.CrownShop && !ObtainedBy.QuestItem && !ObtainedBy.DroppedBy?.length) ? (
+          (!ObtainedBy.CrownShop &&
+            !ObtainedBy.QuestItem &&
+            !ObtainedBy.Crafted &&
+            !ObtainedBy.CardPack &&
+            !ObtainedBy.DroppedBy?.length) ? (
             <li className="list-none text-amber-100/50">Unknown</li>
           ) : null}
         </ul>

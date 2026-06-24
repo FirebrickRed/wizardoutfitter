@@ -17,7 +17,7 @@ export async function POST(request: Request) {
   if (!body?.name || !body?.type) {
     return Response.json({ error: "name and type are required" }, { status: 400 });
   }
-  const { submissionId, name, type, school, level, bonuses, obtainedBy, isAuctionable, isTradeable, isSellable, isRetired } =
+  const { submissionId, name, type, school, level, bonuses, obtainedBy, isAuctionable, isTradeable, isSellable, isRetired, source, sockets, incomplete, incompleteNote } =
     body as {
       submissionId: number;
       name: string;
@@ -30,11 +30,15 @@ export async function POST(request: Request) {
       isTradeable?: boolean;
       isSellable?: boolean;
       isRetired?: boolean;
+      source?: string;
+      sockets?: string[];
+      incomplete?: boolean;
+      incompleteNote?: string;
     };
 
   const supabase = getSupabaseAdmin();
 
-  const fields = {
+  const fields: Record<string, unknown> = {
     type,
     school: school || "Any",
     level: Number(level) || 0,
@@ -44,9 +48,32 @@ export async function POST(request: Request) {
     is_tradeable: Boolean(isTradeable),
     is_sellable: Boolean(isSellable),
     is_retired: Boolean(isRetired),
-    source: "submission",
+    source: source === "import" ? "import" : "submission",
     updated_at: new Date().toISOString(),
   };
+  // Only set these when the caller sent them, so other flows (screenshot review)
+  // don't wipe an item's sockets/incomplete state on update.
+  if (Array.isArray(sockets)) fields.sockets = sockets;
+  if (typeof incomplete === "boolean") fields.incomplete = incomplete;
+  if (incompleteNote !== undefined) fields.incomplete_note = incompleteNote.trim() || null;
+
+  // Quest reward → resolve the story_quests row(s). Match by slug (so duplicate
+  // "instance" quests that share a slug are treated as the same quest); fall back
+  // to display name. Sets the gear FK to a representative row; rewards on every
+  // matched row are updated after we know the gear id.
+  type QuestRow = { id: number; rewards: Record<string, unknown> | null };
+  const questName = obtainedBy && typeof obtainedBy.QuestItem === "string" ? obtainedBy.QuestItem.trim() : "";
+  let questRows: QuestRow[] = [];
+  if (questName) {
+    const slug = questName.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+    const bySlug = await supabase.from("story_quests").select("id, rewards").eq("slug", slug);
+    questRows = (bySlug.data as QuestRow[] | null) ?? [];
+    if (questRows.length === 0) {
+      const byName = await supabase.from("story_quests").select("id, rewards").ilike("display_name", questName);
+      questRows = (byName.data as QuestRow[] | null) ?? [];
+    }
+    fields.story_quest_id = questRows[0]?.id ?? null;
+  }
 
   // Find the row to update so we don't create duplicates. Tiered gear bakes the
   // level into the name, so match on base name (suffix stripped) + level; fall
@@ -68,6 +95,9 @@ export async function POST(request: Request) {
     rows.find((r) => displayName(r.name).toLowerCase() === baseLc && (r.level ?? 0) === lvl) ??
     rows.find((r) => r.name.toLowerCase() === trimmed.toLowerCase()) ??
     null;
+
+  // Canonical stored name (kept on update; submitted name on insert).
+  const gearName = existing ? existing.name : trimmed;
 
   let gearId: number;
   if (existing) {
@@ -100,6 +130,17 @@ export async function POST(request: Request) {
   if (statRows.length > 0) {
     const { error: statErr } = await supabase.from("gear_stat").insert(statRows);
     if (statErr) return Response.json({ error: statErr.message }, { status: 500 });
+  }
+
+  // Add this item into the matched quest(s)' rewards.items (every instance that
+  // shares the slug), de-duplicated by gear id.
+  for (const qr of questRows) {
+    const rewards: Record<string, unknown> =
+      qr.rewards && typeof qr.rewards === "object" ? { ...(qr.rewards as Record<string, unknown>) } : {};
+    const items = Array.isArray(rewards.items) ? (rewards.items as { id: number; name: string }[]) : [];
+    if (!items.some((it) => it?.id === gearId)) items.push({ id: gearId, name: gearName });
+    rewards.items = items;
+    await supabase.from("story_quests").update({ rewards }).eq("id", qr.id);
   }
 
   // Mark the submission approved and clean up the screenshot.
