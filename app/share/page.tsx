@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { getSupabase } from "@/lib/supabase/server";
 import { schoolIcon, displayName, type GearItem } from "@/lib/gear/types";
-import { sumEquippedBonuses, sumEquippedBySlug, statSlug } from "@/lib/wizards/stats";
+import { summarizeLoadout } from "@/lib/wizards/loadout-stats";
 
 /**
  * Read-only shared loadout. The link carries the build (?b=base64url JSON of
@@ -14,9 +14,6 @@ import { sumEquippedBonuses, sumEquippedBySlug, statSlug } from "@/lib/wizards/s
 
 type Search = Promise<{ b?: string }>;
 type Build = { n?: string; s?: string; l?: number; i?: Record<string, number> };
-
-// Stats shown as base + gear (the rest fall under "From gear").
-const BASE_SLUGS = new Set(["health", "mana", "energy", "pip_conversion", "pip_chance", "power_pip_chance"]);
 
 function decodeBuild(b?: string): Build | null {
   if (!b) return null;
@@ -106,22 +103,8 @@ export default async function SharePage({ searchParams }: { searchParams: Search
     base = (bs as Record<string, number> | null) ?? null;
   }
 
-  const gearBySlug = sumEquippedBySlug(equipped);
-  const gearOther = sumEquippedBonuses(equipped).filter((t) => !BASE_SLUGS.has(statSlug(t.name)));
   const slots = Object.keys(equipped);
-
-  const statLine = (label: string, slug: string, baseVal: number) => {
-    const gear = gearBySlug[slug] ?? 0;
-    return (
-      <li key={slug} className="flex justify-between gap-2">
-        <span className="text-amber-100/70">{label}</span>
-        <span className="font-semibold text-amber-50">
-          {baseVal + gear}
-          {gear ? <span className="font-normal text-amber-100/50"> ({baseVal}+{gear})</span> : null}
-        </span>
-      </li>
-    );
-  };
+  const { primary, gear, cards } = summarizeLoadout(equipped, base);
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-6">
@@ -178,35 +161,52 @@ export default async function SharePage({ searchParams }: { searchParams: Search
         {/* Stat block */}
         <section className="card-header glow-gold h-fit rounded-2xl border border-gold/60 p-4 text-white">
           <h2 className="font-display mb-3 text-amber-50">Stats</h2>
-          {base ? (
-            <ul className="space-y-1 text-sm">
-              {statLine("Health", "health", base.health ?? 0)}
-              {statLine("Mana", "mana", base.mana ?? 0)}
-              {statLine("Energy", "energy", base.energy ?? 0)}
-              {statLine("Pip Conversion", "pip_conversion", base.pip_conversion ?? 0)}
-              {statLine("Power Pip Chance", "power_pip_chance", base.pip_chance ?? 0)}
-            </ul>
-          ) : (
-            <p className="text-xs text-amber-100/50">
-              No base stats for {build.s ?? "?"} Lvl {build.l ?? "?"}.
-            </p>
-          )}
 
-          <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-amber-100/70">From gear</p>
-          {gearOther.length === 0 ? (
-            <p className="text-sm text-amber-100/50">—</p>
-          ) : (
-            <ul className="mt-1 space-y-0.5 text-sm">
-              {gearOther.map((t) => (
-                <li key={t.name} className="flex items-baseline justify-between gap-2">
-                  <span className="min-w-0 truncate text-amber-100/70">{t.name}</span>
-                  <span className="shrink-0 font-semibold tabular-nums text-gold-light">
-                    +{t.value}
-                    {t.percent ? "%" : ""}
-                  </span>
+          {primary.length > 0 && (
+            <ul className="space-y-1 text-sm">
+              {primary.map((s) => (
+                <li key={s.label} className="flex items-baseline justify-between gap-2">
+                  <span className="text-amber-100/70">{s.label}</span>
+                  <span className="font-semibold tabular-nums text-amber-50">{s.value}</span>
                 </li>
               ))}
             </ul>
+          )}
+          {!base && primary.length > 0 && (
+            <p className="mt-1 text-[10px] text-amber-100/40">
+              From gear only — no base stats on file for {build.s ?? "?"} Lvl {build.l ?? "?"}.
+            </p>
+          )}
+
+          {gear.length > 0 && (
+            <>
+              <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-amber-100/70">From gear</p>
+              <ul className="mt-1 space-y-0.5 text-sm">
+                {gear.map((t) => (
+                  <li key={t.label} className="flex items-baseline justify-between gap-2">
+                    <span className="min-w-0 truncate text-amber-100/70">{t.label}</span>
+                    <span className="shrink-0 font-semibold tabular-nums text-gold-light">{t.value}</span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+
+          {cards.length > 0 && (
+            <>
+              <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-amber-100/70">Item cards</p>
+              <ul className="mt-1 space-y-0.5 text-sm">
+                {cards.map((c) => (
+                  <li key={c.label} className="truncate text-amber-100/80">
+                    {c.label}
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+
+          {primary.length === 0 && gear.length === 0 && cards.length === 0 && (
+            <p className="text-sm text-amber-100/50">No stats.</p>
           )}
         </section>
       </div>

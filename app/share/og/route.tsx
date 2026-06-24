@@ -1,11 +1,34 @@
 import { ImageResponse } from "next/og";
 import { getSupabase } from "@/lib/supabase/server";
-import { displayName, type GearItem } from "@/lib/gear/types";
-import { sumEquippedBonuses } from "@/lib/wizards/stats";
+import { displayName, schoolIcon, type GearItem } from "@/lib/gear/types";
+import { summarizeLoadout } from "@/lib/wizards/loadout-stats";
 
-// Generated link-unfurl preview image for a shared loadout (/share?b=…).
+// Generated link-unfurl preview image for a shared loadout (/share?b=…),
+// styled after the ShareLinkMock: branding + crest + level, equipped gear,
+// and loadout stats on maroon-and-gold.
 export const runtime = "nodejs";
 export const contentType = "image/png";
+
+const SIZE = { width: 1200, height: 630 };
+const GOLD = "#d8a32a";
+const GOLD_LT = "#f0c060";
+const CREAM = "#f3ead3";
+const MAROON = "#4a1414";
+const MAROON_DK = "#360e0e";
+
+const SLOT_LABEL: Record<string, string> = {
+  hats: "HAT",
+  robes: "ROBE",
+  boots: "BOOTS",
+  wands: "WAND",
+  athames: "ATHAME",
+  amulets: "AMULET",
+  rings: "RING",
+  decks: "DECK",
+  pets: "PET",
+  mounts: "MOUNT",
+};
+const SLOT_ORDER = Object.keys(SLOT_LABEL);
 
 type Build = { n?: string; s?: string; l?: number; i?: Record<string, number> };
 
@@ -20,11 +43,25 @@ function decodeBuild(b: string | null): Build | null {
   }
 }
 
-const SIZE = { width: 1200, height: 630 };
-const GOLD = "#f0c060";
+async function loadFont(url: string): Promise<ArrayBuffer | null> {
+  try {
+    const res = await fetch(url);
+    return res.ok ? await res.arrayBuffer() : null;
+  } catch {
+    return null;
+  }
+}
 
 export async function GET(request: Request) {
+  const origin = new URL(request.url).origin;
   const build = decodeBuild(new URL(request.url).searchParams.get("b"));
+  const font = await loadFont(
+    "https://cdn.jsdelivr.net/gh/google/fonts@main/apache/luckiestguy/LuckiestGuy-Regular.ttf",
+  );
+  const opts = {
+    ...SIZE,
+    fonts: font ? [{ name: "Luckiest Guy", data: font, style: "normal" as const, weight: 400 as const }] : undefined,
+  };
 
   if (!build?.i || Object.keys(build.i).length === 0) {
     return new ImageResponse(
@@ -36,24 +73,25 @@ export async function GET(request: Request) {
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            background: "#2a0606",
-            color: "#fffbeb",
+            background: MAROON,
+            color: GOLD_LT,
             fontSize: 64,
+            fontFamily: "Luckiest Guy",
           }}
         >
-          Wizard Outfitter
+          WIZARD OUTFITTER
         </div>
       ),
-      SIZE,
+      opts,
     );
   }
 
+  const supabase = getSupabase();
   const ids = Object.values(build.i).map(Number).filter((n) => Number.isFinite(n));
-  const { data } = await getSupabase().from("gear").select("id, name, type, bonuses").in("id", ids);
+  const { data } = await supabase.from("gear").select("id, name, type, bonuses").in("id", ids);
   const byId = new Map((data ?? []).map((r) => [r.id, r]));
 
   const equipped: Record<string, GearItem> = {};
-  const itemNames: string[] = [];
   for (const [slot, id] of Object.entries(build.i)) {
     const r = byId.get(Number(id));
     if (r) {
@@ -65,10 +103,50 @@ export async function GET(request: Request) {
         LevelRequirement: 0,
         Bonuses: (r.bonuses as Record<string, string>) ?? {},
       } as GearItem;
-      itemNames.push(displayName(r.name));
     }
   }
-  const stats = sumEquippedBonuses(equipped).slice(0, 7);
+
+  let base: Record<string, number> | null = null;
+  if (build.s && Number.isInteger(build.l)) {
+    const { data: bs } = await supabase
+      .from("base_stats")
+      .select("*")
+      .eq("school", build.s)
+      .eq("level", build.l)
+      .maybeSingle();
+    base = (bs as Record<string, number> | null) ?? null;
+  }
+
+  const gearRows = SLOT_ORDER.filter((s) => equipped[s]).map((s) => ({
+    label: SLOT_LABEL[s],
+    name: displayName(equipped[s].Name),
+  }));
+
+  const { primary, gear, cards } = summarizeLoadout(equipped, base);
+  // Headline stats first, then the rest of the gear bonuses. Capped so a huge
+  // loadout can't overflow the fixed-height image; cards render separately below.
+  const statRows = [...primary, ...gear]
+    .slice(0, 13)
+    .map((s) => ({ label: s.label.toUpperCase(), value: s.value }));
+  const cardRows = cards.slice(0, 5).map((c) => c.label.toUpperCase());
+
+  const panel = {
+    display: "flex" as const,
+    flexDirection: "column" as const,
+    flex: 1,
+    border: `3px solid ${GOLD}`,
+    borderRadius: 12,
+    background: MAROON_DK,
+    padding: "16px 18px",
+  };
+  const panelHeader = {
+    display: "flex" as const,
+    justifyContent: "center" as const,
+    fontSize: 24,
+    color: GOLD_LT,
+    marginBottom: 12,
+    letterSpacing: 1,
+  };
 
   return new ImageResponse(
     (
@@ -77,48 +155,100 @@ export async function GET(request: Request) {
           width: "100%",
           height: "100%",
           display: "flex",
-          flexDirection: "column",
-          background: "#2a0606",
-          color: "#fffbeb",
-          padding: 56,
-          border: `10px solid ${GOLD}`,
-          fontFamily: "sans-serif",
+          padding: 22,
+          background: MAROON_DK,
+          fontFamily: "Luckiest Guy",
         }}
       >
-        <div style={{ display: "flex", flexDirection: "column", marginBottom: 28 }}>
-          <div style={{ display: "flex", fontSize: 60, fontWeight: 700 }}>{build.n || "Wizard loadout"}</div>
-          <div style={{ display: "flex", fontSize: 30, color: GOLD }}>
-            {build.s ?? "Any"} · Level {build.l ?? "?"}
+        <div
+          style={{
+            display: "flex",
+            flex: 1,
+            gap: 18,
+            padding: 22,
+            border: `7px solid ${GOLD}`,
+            borderRadius: 20,
+            background: MAROON,
+          }}
+        >
+          {/* Branding */}
+          <div style={{ display: "flex", flexDirection: "column", alignItems: "center", width: 300 }}>
+            <div style={{ display: "flex", flexDirection: "column", alignItems: "center", fontSize: 40, color: GOLD_LT, lineHeight: 1.05 }}>
+              <div style={{ display: "flex" }}>WIZARD</div>
+              <div style={{ display: "flex" }}>OUTFITTER</div>
+            </div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={`${origin}${schoolIcon(build.s ?? "Any")}`}
+              width={132}
+              height={132}
+              alt=""
+              style={{ margin: "26px 0", borderRadius: 9999, border: `5px solid ${GOLD}`, background: MAROON_DK }}
+            />
+            <div style={{ display: "flex", fontSize: 34, color: CREAM, textAlign: "center" }}>
+              {(build.s ?? "Any").toUpperCase()} LOADOUT
+            </div>
+            <div
+              style={{
+                display: "flex",
+                marginTop: 14,
+                padding: "8px 22px",
+                border: `3px solid ${GOLD}`,
+                borderRadius: 10,
+                fontSize: 28,
+                color: GOLD_LT,
+              }}
+            >
+              LEVEL {build.l ?? "?"}
+            </div>
           </div>
-        </div>
 
-        <div style={{ display: "flex", flexDirection: "row", flex: 1, gap: 48 }}>
-          <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
-            <div style={{ display: "flex", fontSize: 24, color: GOLD, marginBottom: 10 }}>GEAR</div>
-            {itemNames.slice(0, 9).map((n, i) => (
-              <div key={i} style={{ display: "flex", fontSize: 28, marginBottom: 6 }}>
-                {n}
-              </div>
-            ))}
-          </div>
-
-          <div style={{ display: "flex", flexDirection: "column", width: 440 }}>
-            <div style={{ display: "flex", fontSize: 24, color: GOLD, marginBottom: 10 }}>STATS</div>
-            {stats.map((t, i) => (
-              <div key={i} style={{ display: "flex", justifyContent: "space-between", fontSize: 26, marginBottom: 6 }}>
-                <div style={{ display: "flex" }}>{t.name}</div>
-                <div style={{ display: "flex", color: GOLD }}>
-                  +{t.value}
-                  {t.percent ? "%" : ""}
+          {/* Equipped gear */}
+          <div style={panel}>
+            <div style={panelHeader}>EQUIPPED GEAR</div>
+            {gearRows.length === 0 ? (
+              <div style={{ display: "flex", color: CREAM, fontSize: 18 }}>No items.</div>
+            ) : (
+              gearRows.map((g, i) => (
+                <div key={i} style={{ display: "flex", alignItems: "baseline", marginBottom: 9 }}>
+                  <div style={{ display: "flex", width: 96, color: GOLD_LT, fontSize: 18 }}>{g.label}</div>
+                  <div style={{ flex: 1, color: CREAM, fontSize: 19, lineHeight: 1.15 }}>{g.name}</div>
                 </div>
+              ))
+            )}
+          </div>
+
+          {/* Loadout stats */}
+          <div style={panel}>
+            <div style={panelHeader}>LOADOUT STATS</div>
+            {statRows.length === 0 && cardRows.length === 0 ? (
+              <div style={{ display: "flex", color: CREAM, fontSize: 18 }}>No stats.</div>
+            ) : (
+              <div style={{ display: "flex", flexDirection: "column" }}>
+                {statRows.map((s, i) => (
+                  <div key={i} style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 8 }}>
+                    <div style={{ display: "flex", color: CREAM, fontSize: 17, overflow: "hidden", whiteSpace: "nowrap" }}>{s.label}</div>
+                    <div style={{ display: "flex", color: GOLD_LT, fontSize: 19 }}>{s.value}</div>
+                  </div>
+                ))}
+                {cardRows.length > 0 && (
+                  <div style={{ display: "flex", flexDirection: "column" }}>
+                    <div style={{ display: "flex", color: GOLD, fontSize: 14, marginTop: 6, marginBottom: 4, letterSpacing: 1 }}>
+                      ITEM CARDS
+                    </div>
+                    {cardRows.map((c, i) => (
+                      <div key={`c${i}`} style={{ display: "flex", color: CREAM, fontSize: 15, overflow: "hidden", whiteSpace: "nowrap", marginBottom: 4 }}>
+                        {c}
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
-            ))}
+            )}
           </div>
         </div>
-
-        <div style={{ display: "flex", fontSize: 24, color: "#bb9f7a", marginTop: 20 }}>Wizard Outfitter</div>
       </div>
     ),
-    SIZE,
+    opts,
   );
 }

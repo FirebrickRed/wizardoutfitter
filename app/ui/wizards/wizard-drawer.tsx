@@ -113,7 +113,7 @@ function WizardForm({
         <input
           type="number"
           min={1}
-          max={170}
+          max={180}
           value={form.level}
           onChange={(e) => setForm({ ...form, level: e.target.value })}
           className="ml-2 w-16 rounded border border-black bg-white px-2 py-1 text-sm text-ink"
